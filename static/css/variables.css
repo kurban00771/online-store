@@ -1,37 +1,63 @@
 @font-face {
-    font-family: 'Roboto';
-    font-style: normal;
-    font-weight: 100;
-    font-display: swap;
-    src: url('/css/fonts/roboto-cyrillic-100-normal.woff2') format('woff2');
-}
-
-@font-face {
-    font-family: 'Roboto';
+    font-family: 'Onest';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('/css/fonts/roboto-cyrillic-400-normal.woff2') format('woff2');
+    src: url('/css/fonts/onest-cyrillic-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-    font-family: 'Roboto';
+    font-family: 'Onest';
     font-style: normal;
     font-weight: 500;
     font-display: swap;
-    src: url('/css/fonts/roboto-cyrillic-500-normal.woff2') format('woff2');
+    src: url('/css/fonts/onest-cyrillic-500-normal.woff2') format('woff2');
 }
 
 @font-face {
-    font-family: 'Roboto';
+    font-family: 'Onest';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/css/fonts/onest-cyrillic-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Onest';
     font-style: normal;
     font-weight: 700;
     font-display: swap;
-    src: url('/css/fonts/roboto-cyrillic-700-normal.woff2') format('woff2');
+    src: url('/css/fonts/onest-cyrillic-700-normal.woff2') format('woff2');
 }
 
 :root {
-    /* Базовая палитра сайта */
+    /* Типографика */
+    --font-main: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Палитра витрины (тёплый минимализм) */
+    --site-bg: #faf7f2;
+    --site-surface: #ffffff;
+    --site-surface-alt: #f3ede4;
+    --site-footer-bg: #efe9e0;
+    --site-footer-copy-bg: #e6ded2;
+    --site-border: #e8e0d5;
+    --site-border-strong: #d8cdc0;
+
+    --site-text: #231f1d;
+    --site-text-muted: #6f665e;
+
+    --site-accent: #c85a32;
+    --site-accent-hover: #ad4824;
+    --site-accent-soft: #f9ebe5;
+
+    /* Геометрия и переходы витрины */
+    --site-radius-sm: 10px;
+    --site-radius-md: 16px;
+    --site-radius-pill: 999px;
+    --site-transition: 0.2s ease;
+    --site-container-w: 1320px;
+
+    /* Базовая палитра (оставлена для совместимости с админкой и другими страницами) */
     --color-dark: #111;
     --color-white: #fff;
     --color-gray: #d7d2c9;
@@ -39,17 +65,12 @@
     --color-muted-dark: #393939;
     --color-muted-gray: #7a7874;
     --color-background: #ededed;
-    /* --color-background-blue: #bfd4ed; */
-    /* --color-background-auth: #dddddd; */
 
     --color-dark-transparent: #000000b3;
     --color-gray-transparent: #0000000f;
     --color-muted-gray-transparent: #7a787438;
 
-    /* --color-btn-enter: #268cf2;
-    --color-btn-enter-light: #2077ce; */
-
-    /* Токены админ-панели (в единой тёплой гамме с сайтом) */
+    /* Токены админ-панели */
     --admin-bg: #f4f3ef;
     --admin-surface: var(--color-white);
     --admin-surface-hover: #f9f8f5;

@@ -4,13 +4,30 @@
             <a href="/" class="header__logo-link">
                 <img src="/img/logo.png" alt="Логотип" class="header__logo">
             </a>
-            <a href="/contact" class="header__link">Контакты</a>
-            <a href="/about" class="header__link">О нас</a>
+            <nav class="header__nav" aria-label="Основная навигация">
+                <a href="/contact" class="header__link">Контакты</a>
+                <a href="/about" class="header__link">О нас</a>
+            </nav>
         </div>
 
         <div class="header__right">
-            <nav class="menu">
-                <button class="menu__btn">
+            <div class="header__phones">
+                {{#each aboutData.phones}}
+                <a href="tel:{{this.tel}}" class="header__phone" aria-label="Позвонить {{this.view}}">
+                    <img
+                        src="/img/{{#if @first}}wts.svg{{else}}max.svg{{/if}}"
+                        alt=""
+                        class="header__phone-icon"
+                        width="20"
+                        height="20"
+                    >
+                    <span class="header__phone-text">{{this.view}}</span>
+                </a>
+                {{/each}}
+            </div>
+
+            <nav class="menu" aria-label="Мобильное меню">
+                <button type="button" class="menu__btn" aria-label="Открыть меню">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -25,12 +42,13 @@
                     <li class="menu__item">
                         <a href="/about" class="menu__link">О нас</a>
                     </li>
+                    <li class="menu__item menu__item--phones">
+                        {{#each aboutData.phones}}
+                        <a href="tel:{{this.tel}}" class="menu__phone">{{this.view}}</a>
+                        {{/each}}
+                    </li>
                 </ul>
             </nav>
-            {{#each aboutData.phones}}
-            {{!-- <a href="tel:{{this.tel}}" class="contact__wrapper-text">{{this.view}}</a> --}}
-            <a href="tel:{{this.tel}}" class="header__link">{{this.view}}</a>
-            {{/each}}
         </div>
     </div>
 </header>
