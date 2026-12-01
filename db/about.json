@@ -25,6 +25,7 @@
   ],
   "address1": "ул. Есенина 65",
   "address2": "ул. Пушкина, д. 22",
+  "workTime": "Ежедневно с 08:00 до 21:00",
   "auth": {
     "login": "kurban",
     "passwordHash": "$2b$12$1VOXz1t0Hc87cuXCmO1gIOS.TA5mcXnfWJz3SAW.yOe7kUlUgEjem"
