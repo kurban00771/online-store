@@ -144,11 +144,28 @@ function removeFile(filePath) {
 
 function catchError(err, req, res, next) {
     console.error(err);
-    if (err.code === 'LIMIT_FILE_SIZE') {
-        res.status(400).json({ error: 'Файл больше 5 МБ' })
-    } else {
-        res.status(400).json({ error: err.message })
+
+    if (res.headersSent) {
+        return next(err);
     }
+
+    if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'Файл больше 5 МБ' });
+    }
+
+    if (err.code === 'INVALID_FILE_TYPE') {
+        return res.status(400).json({ error: 'Разрешены только изображения!' });
+    }
+
+    if (err instanceof multer.MulterError) {
+        return res.status(400).json({ error: 'Ошибка загрузки файла' });
+    }
+
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'Некорректный формат запроса' });
+    }
+
+    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
 }
 
 function makeUpload(dir) {
@@ -156,7 +173,9 @@ function makeUpload(dir) {
         if (file.mimetype.startsWith('image/')) {
             cb(null, true);
         } else {
-            cb(new Error('Разрешены только изображения!'), false);
+            const err = new Error('Разрешены только изображения!');
+            err.code = 'INVALID_FILE_TYPE';
+            cb(err, false);
         }
     };
 
@@ -462,7 +481,8 @@ function editSet(req, res) {
 }
 
 function getSet(req, res) {
-    res.json(aboutData);
+    const { auth, ...safeAboutData } = aboutData;
+    res.json(safeAboutData);
 }
 
 function getProd(req, res) {
