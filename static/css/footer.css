@@ -262,23 +262,29 @@
         align-items: flex-start;
         padding-bottom: 20px;
     }
-
+    
     .footer__logo {
         height: 34px;
     }
 
     .footer__catalog-list {
-        gap: 6px 16px;
+        gap: 6px 12px;
+    }
+
+    .footer__catalog-link {
+        display: block;
+        padding-block: 4px;
+        font-size: 14px;
+        overflow-wrap: break-word;
+    }
+
+    .footer__info {
+        padding-top: 20px;
+        border-top: 1px solid var(--site-border);
     }
 
     .footer__copy-row {
         flex-direction: column;
         text-align: center;
-    }
-}
-
-@media (max-width: 360px) {
-    .footer__catalog-list {
-        grid-template-columns: 1fr;
     }
 }

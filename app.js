@@ -77,48 +77,7 @@ app.use(session({
 app.set('view engine', 'hbs');
 hbs.registerPartials(path.join(__dirname, 'views', 'partials'));
 
-hbs.registerHelper('getTitle', (t, option) => {
-    const req = option.data.root.req;
-    let id = req.query.id;
-    let cat = catData.find(el => el.id == id);
-    return cat ? cat.title : '';
-});
 
-hbs.registerHelper('getProducts', (t, option) => {
-    const req = option.data.root.req;
-    let id = req.query.id;
-    let prods = prodData.filter(el => el.categorie == id);
-    let html = '';
-    if (!prods || prods.length === 0) {
-        return new hbs.SafeString('<h2>Временно нет товаров</h2>');
-    }
-    const cat = catData.find(el => el.id == id);
-    const catTitle = cat ? cat.title : '';
-
-    for (let el of prods) {
-        if (!el.active) continue;
-        html += `
-            <div class="products__card-inner" id="${el.id}">
-                <img src="/img/products/${el.img}" alt="" class="products__card-img">
-                <p class="products__cat">${catTitle}</p>
-                <h3 class="products__card-name">${el.title}</h3>
-                <p class="products__desc">${el.desc || ''}</p>
-                <div class="products__card-bottom">
-                    <p class="products__price">${el.price}р</p>
-                    <div class="products__count">
-                        <button class="products__minus-btn">-</button>
-                        <input type="text" class="products__count-input" readonly placeholder="1">
-                        <button class="products__plus-btn">+</button>
-                    </div>
-                    <a href="#" class="products__basket">
-                        <img src="/img/cart.svg" alt="Корзина">
-                    </a>
-                </div>
-            </div>
-        `;
-    }
-    return new hbs.SafeString(html);
-});
 
 // 7. MIDDLEWARE И ПРОВЕРКА АВТОРИЗАЦИИ
 app.use((req, res, next) => {
@@ -546,7 +505,34 @@ function auth(req, res) {
 }
 
 function category(req, res) {
-    res.render('category.hbs', { aboutData, catData, prodData });
+    const currentId = Number(req.query.id);
+
+    const activeCats = catData
+        .filter(el => el.active)
+        .map(el => ({
+            ...el,
+            isCurrent: el.id === currentId
+        }));
+
+    const currentCat = activeCats.find(el => el.id === currentId) || null;
+
+    const categoryProducts = currentCat
+        ? prodData.filter(el => Number(el.categorie) === currentCat.id && el.active)
+        : [];
+
+    if (!currentCat) {
+        res.status(404);
+    }
+
+    res.render('category.hbs', {
+        aboutData,
+        catData,
+        activeCats,
+        currentCat,
+        categoryProducts
+    });
+
+    // res.render('category.hbs', { aboutData, catData, prodData });
 }
 
 function contact(req, res) {

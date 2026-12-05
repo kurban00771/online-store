@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="32" height="32"
+     viewBox="0 0 32 32"
+     fill="none">
+
+    <g transform="translate(-3 3)">
+
+        <path d="M10.2 4.5L13 4A2 2 0 0 1 15.2 5.3L16.4 8.6A2 2 0 0 1 15.9 10.7L14.1 12.5A16 16 0 0 0 21.5 19.9L23.3 18.1A2 2 0 0 1 25.4 17.6L28.7 18.8A2 2 0 0 1 30 21L29.5 23.8A2 2 0 0 1 27.5 25.5C15.5 25.5 6.5 16.5 8.5 6.5A2 2 0 0 1 10.2 4.5Z"
+              stroke="#000000"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+        <circle cx="25" cy="7" r="6.5" fill="#000000"/>
+
+        <text x="25" y="10"
+              text-anchor="middle"
+              font-size="8"
+              font-weight="800"
+              font-family="Arial, sans-serif"
+              fill="#FFFFFF">2</text>
+
+    </g>
+</svg>

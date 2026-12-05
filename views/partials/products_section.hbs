@@ -1,48 +1,95 @@
-<section class="products_section">
+<section class="catalog">
     <div class="container">
-        <ul class="tag__section">
-            {{#each catData}}
-            <li>
-                <a href="/category?id={{this.id}}" class="tag__section-link">{{this.title}}</a>
-            </li>
-            {{/each}}
-        </ul>
+        {{#if activeCats.length}}
+        <nav class="catalog__nav" aria-label="Категории меню">
+            <ul class="catalog__nav-list">
+                {{#each activeCats}}
+                <li class="catalog__nav-item">
+                    <a
+                        href="/category?id={{this.id}}"
+                        class="catalog__nav-link{{#if this.isCurrent}} catalog__nav-link--active{{/if}}"
+                        {{#if this.isCurrent}}aria-current="page"{{/if}}
+                    >
+                        {{this.title}}
+                    </a>
+                </li>
+                {{/each}}
+            </ul>
+        </nav>
 
-        <div class="tag__select-mob">
-            <select class="custom-select tag__select" onchange="if(this.value) window.location.href=this.value">
-                <option value="" disabled selected>Категории</option>
-                {{#each catData}}
-                    <option value="/category?id={{this.id}}">{{this.title}}</option>
+        <div class="catalog__picker">
+            <select
+                id="catalog-select"
+                class="catalog__select"
+                aria-label="Категория меню"
+                onchange="if (this.value) window.location.href = this.value"
+            >
+                {{#unless currentCat}}
+                <option value="" disabled selected>Выберите категорию</option>
+                {{/unless}}
+                {{#each activeCats}}
+                <option value="/category?id={{this.id}}"{{#if this.isCurrent}} selected{{/if}}>
+                    {{this.title}}
+                </option>
                 {{/each}}
             </select>
         </div>
+        {{/if}}
 
-
-        {{!-- {{#if prodData}}
-        {{#each }}
-
-        {{/each}}
-        {{/if}} --}}
-        <h1 class="products-name">{{getTitle '/category'}}</h1>
-        <div class="products__card">
-            {{getProducts '/category'}}
-            {{!-- <div class="products__card-inner">
-                <img src="/img/categories/pizza.jpg" alt="" class="products__card-img">
-                <p class="products__cat">Пиццы</p>
-                <h3 class="products__card-name">Куринная</h3>
-                <p class="products__desc">курица, шампиньоны, помидоры, сыр, соус 500г</p>
-                <div class="products__card-bottom">
-                    <p class="products__price">535 р.</p>
-                    <div class="products__count">
-                        <button class="products__minus-btn">-</button>
-                        <input type="text" class="products__count-input" readonly placeholder="1">
-                        <button class="products__plus-btn">+</button>
-                    </div>
-                    <a href="#" class="products__basket">
-                        <img src="/img/cart.svg" alt="Корзина">
-                    </a>
-                </div>
-            </div> --}}
+        <div class="catalog__head">
+            <a href="/" class="catalog__back">← Все категории</a>
+            {{#if currentCat}}
+            <h1 class="catalog__heading">{{currentCat.title}}</h1>
+            {{else}}
+            <h1 class="catalog__heading">Категория не найдена</h1>
+            {{/if}}
         </div>
+
+        {{#if categoryProducts.length}}
+        <div class="catalog__grid">
+            {{#each categoryProducts}}
+            <article class="catalog__card" id="product-{{this.id}}">
+                <div class="catalog__media">
+                    {{#if this.img}}
+                    <img
+                        src="/img/products/{{this.img}}"
+                        alt="{{this.title}}"
+                        class="catalog__img"
+                        decoding="async"
+                    >
+                    {{/if}}
+                </div>
+
+                <div class="catalog__body">
+                    <h2 class="catalog__title">{{this.title}}</h2>
+
+                    {{#if this.desc}}
+                    <p class="catalog__desc">{{this.desc}}</p>
+                    {{/if}}
+
+                    {{#if this.price}}
+                    <div class="catalog__bottom">
+                        <p class="catalog__price">{{this.price}}&nbsp;₽</p>
+                    </div>
+                    {{/if}}
+                </div>
+            </article>
+            {{/each}}
+        </div>
+        {{else}}
+        <div class="catalog__empty">
+            <p class="catalog__empty-title">
+                {{#if currentCat}}
+                В этой категории пока нет блюд
+                {{else}}
+                Такого раздела меню нет
+                {{/if}}
+            </p>
+            <p class="catalog__empty-text">
+                Выберите другую категорию выше или вернитесь на главную страницу меню.
+            </p>
+            <a href="/" class="catalog__empty-link">Перейти ко всему меню</a>
+        </div>
+        {{/if}}
     </div>
 </section>
