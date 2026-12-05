@@ -1,6 +1,7 @@
 // 1. ИМПОРТ БИБЛИОТЕК И ДАННЫХ
 const express = require('express');
 const app = express();
+app.set('trust proxy', 1);
 const hbs = require('hbs');
 const path = require('path');
 const fs = require('fs');
@@ -142,6 +143,10 @@ function removeFile(filePath) {
     });
 }
 
+function getNextId(list) {
+    return Math.max(0, ...list.map(el => Number(el.id) || 0)) + 1;
+}
+
 function catchError(err, req, res, next) {
     console.error(err);
 
@@ -154,7 +159,7 @@ function catchError(err, req, res, next) {
     }
 
     if (err.code === 'INVALID_FILE_TYPE') {
-        return res.status(400).json({ error: 'Разрешены только изображения!' });
+        return res.status(400).json({ error: 'Разрешены только изображения, кроме HEIC и SVG!' });
     }
 
     if (err instanceof multer.MulterError) {
@@ -169,11 +174,22 @@ function catchError(err, req, res, next) {
 }
 
 function makeUpload(dir) {
+    const ALLOWED_IMAGE_TYPES = {
+        'image/jpeg': ['.jpg', '.jpeg'],
+        'image/png': ['.png'],
+        'image/webp': ['.webp'],
+        'image/avif': ['.avif']
+    };
+
     const fileFilter = (req, file, cb) => {
-        if (file.mimetype.startsWith('image/')) {
+        const mime = String(file.mimetype || '').toLowerCase();
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const allowedExts = ALLOWED_IMAGE_TYPES[mime];
+
+        if (allowedExts && allowedExts.includes(ext)) {
             cb(null, true);
         } else {
-            const err = new Error('Разрешены только изображения!');
+            const err = new Error('Разрешены только JPG, PNG, WebP и AVIF');
             err.code = 'INVALID_FILE_TYPE';
             cb(err, false);
         }
@@ -231,12 +247,10 @@ function editContPhot(req, res) {
 }
 
 function editAddr(req, res) {
-    const addr1 = req.body.addr1;
-    const addr2 = req.body.addr2;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
 
-    aboutData.address1 = addr1;
-    aboutData.address2 = addr2;
-
+    if (typeof body.addr1 === 'string') aboutData.address1 = body.addr1.trim();
+    if (typeof body.addr2 === 'string') aboutData.address2 = body.addr2.trim();
 
     fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData, null, 2));
 
@@ -244,11 +258,7 @@ function editAddr(req, res) {
 }
 
 function editAbout(req, res) {
-    // const { title1, title2, desc1, desc2 } = req.body;
-    const title1 = req.body.title1;
-    const title2 = req.body.title2;
-    const desc1 = req.body.desc1;
-    const desc2 = req.body.desc2;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
 
     const photo1 = req.files?.photo1?.[0]?.filename || null;
     const photo2 = req.files?.photo2?.[0]?.filename || null;
@@ -256,10 +266,10 @@ function editAbout(req, res) {
     const oldImg1 = aboutData.about_img1;
     const oldImg2 = aboutData.about_img2;
 
-    aboutData.title_top = title1;
-    aboutData.desc = desc1;
-    aboutData.about_title = title2;
-    aboutData.about_desc = desc2;
+    if (typeof body.title1 === 'string') aboutData.title_top = body.title1.trim();
+    if (typeof body.desc1 === 'string') aboutData.desc = body.desc1.trim();
+    if (typeof body.title2 === 'string') aboutData.about_title = body.title2.trim();
+    if (typeof body.desc2 === 'string') aboutData.about_desc = body.desc2.trim();
 
     if (photo1) aboutData.about_img1 = photo1;
     if (photo2) aboutData.about_img2 = photo2;
@@ -273,19 +283,30 @@ function editAbout(req, res) {
 }
 
 function editProd(req, res) {
-    const name = req.body.name;
-    const price = Number(req.body.price);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+
+    if (!name) {
+        removeFile(req.file?.path);
+        return res.status(400).json({ error: 'Введите название товара' });
+    }
+
+    const price = Number(body.price);
     if (!Number.isFinite(price) || price <= 0) {
         removeFile(req.file?.path);
-        return res.status(400).json({ error: 'Введите положительное число' })
+        return res.status(400).json({ error: 'Введите положительное число' });
     }
-    const desc = req.body.desc;
-    const categorie = Number(req.body.categorie);
-    const photoName = req.file ? req.file.filename : null;
-    const active = req.body.active;
-    const id = req.body.id;
-    const prod = prodData.find(el => el.id == id);
 
+    const categorie = Number(body.categorie);
+    const catFound = catData.find(el => el.id == categorie);
+    if (!catFound) {
+        removeFile(req.file?.path);
+        return res.status(400).json({ error: 'Выберите категорию' });
+    }
+
+    const photoName = req.file ? req.file.filename : null;
+    const id = body.id;
+    const prod = prodData.find(el => el.id == id);
 
     if (!prod) {
         removeFile(req.file?.path);
@@ -293,34 +314,22 @@ function editProd(req, res) {
     }
     const oldImg = prod.img;
 
-
     prod.title = name;
     prod.price = price;
-    prod.desc = desc;
+    if (typeof body.desc === 'string') prod.desc = body.desc.trim();
     prod.categorie = categorie;
     if (photoName) prod.img = photoName;
-
-    prod.active = (active == 'false') ? false : true;
-
-    // prodData.map(el => {
-    //     if (el.id == id) {
-    //         return prod;
-    //     }
-    // })
-
+    if (body.active !== undefined) {
+        prod.active = (body.active == 'false') ? false : true;
+    }
 
     // Сначала пишем в JSON, потом отправляем ответ клиенту
     fs.writeFileSync(path.join(__dirname, 'db', 'products.json'), JSON.stringify(prodData, null, 2));
 
     if (photoName && oldImg) removeFile(path.join(prodDir, oldImg));
 
-
-
     res.json({
         message: 'Файл успешно загружен',
-        // filename: req.file.filename,
-        // path: req.file.path,
-        // size: req.file.size
     });
 }
 
@@ -329,14 +338,22 @@ function addProd(req, res) {
         return res.status(400).json({ error: 'Выберите фото' });
     }
 
-    const name = req.body.name;
-    const price = Number(req.body.price);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+
+    if (!name) {
+        removeFile(req.file?.path);
+        return res.status(400).json({ error: 'Введите название товара' });
+    }
+
+    const price = Number(body.price);
     if (!Number.isFinite(price) || price <= 0) {
         removeFile(req.file?.path);
-        return res.status(400).json({ error: 'Введите положительное число' })
+        return res.status(400).json({ error: 'Введите положительное число' });
     }
-    const desc = req.body.desc;
-    const categorie = Number(req.body.categorie);
+
+    const desc = typeof body.desc === 'string' ? body.desc.trim() : '';
+    const categorie = Number(body.categorie);
     const photoName = req.file.filename;
     const catFound = catData.find(el => el.id == categorie);
 
@@ -345,8 +362,7 @@ function addProd(req, res) {
         return res.status(400).json({ error: 'Выберите категорию' });
     }
 
-    let id = prodData.at(-1)?.id || 0;
-    id++;
+    const id = getNextId(prodData);
 
     prodData.push({ id, title: name, img: photoName, active: true, desc, price, categorie });
 
@@ -362,16 +378,16 @@ function addProd(req, res) {
 }
 
 function editCat(req, res) {
-    // if (!req.file) {
-    //     return res.status(400).json({ error: 'Файл не был загружен' });
-    // }
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
 
-    const name = req.body.name;
+    if (!name) {
+        removeFile(req.file?.path);
+        return res.status(400).json({ error: 'Введите название категории' });
+    }
+
     const photoName = req.file ? req.file.filename : null;
-
-    const active = req.body.active;
-    const id = req.body.id;
-
+    const id = body.id;
     const cat = catData.find(el => el.id == id);
 
     if (!cat) {
@@ -380,18 +396,11 @@ function editCat(req, res) {
     }
     const oldImg = cat.img;
 
-
     cat.title = name;
     if (photoName) cat.img = photoName;
-
-    cat.active = (active == 'false') ? false : true;
-
-    // catData.map(el => {
-    //     if (el.id == id) {
-    //         return cat;
-    //     }
-    // })
-
+    if (body.active !== undefined) {
+        cat.active = (body.active == 'false') ? false : true;
+    }
 
     // Сначала пишем в JSON, потом отправляем ответ клиенту
     fs.writeFileSync(path.join(__dirname, 'db', 'categories.json'), JSON.stringify(catData, null, 2));
@@ -400,9 +409,6 @@ function editCat(req, res) {
 
     res.json({
         message: 'Файл успешно загружен',
-        // filename: req.file.filename,
-        // path: req.file.path,
-        // size: req.file.size
     });
 }
 
@@ -411,15 +417,16 @@ function addCat(req, res) {
         return res.status(400).json({ error: 'Выберите фото' });
     }
 
-    // if (!req.file) {
-    //     return res.status(400).json({ error: 'Файл не был загружен' });
-    // }
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
 
-    const name = req.body.name;
+    if (!name) {
+        removeFile(req.file?.path);
+        return res.status(400).json({ error: 'Введите название категории' });
+    }
+
     const photoName = req.file.filename;
-
-    let id = catData.at(-1)?.id || 0;
-    id++;
+    const id = getNextId(catData);
 
     catData.push({ id, title: name, img: photoName, active: true });
 
@@ -457,20 +464,11 @@ function editPhones(req, res) {
 }
 
 function editSet(req, res) {
-    // console.log(req.body);
-    const tg = req.body.tg;
-    const wts = req.body.wts;
-    const max = req.body.max;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
 
-    // const title = req.body.title;
-    // const desc = req.body.desc;
-
-    aboutData.telegram = tg;
-    aboutData.wts = wts;
-    aboutData.max = max;
-
-    // aboutData.title_top = title;
-    // aboutData.desc = desc;
+    if (typeof body.tg === 'string') aboutData.telegram = body.tg.trim();
+    if (typeof body.wts === 'string') aboutData.wts = body.wts.trim();
+    if (typeof body.max === 'string') aboutData.max = body.max.trim();
 
     // Сначала пишем в JSON, потом отправляем ответ клиенту
     fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData));
@@ -493,18 +491,62 @@ function getCat(req, res) {
     res.json(catData);
 }
 
+const loginAttempts = new Map();
+const MAX_LOGIN_ATTEMPTS = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 минут
+
 async function checkAuth(req, res) {
-    const { login, pass, remember } = req.body;
-    const { login: loginTrue, passwordHash } = aboutData.auth;
+    try {
+        const ip = req.ip || req.socket.remoteAddress || 'unknown';
+        const now = Date.now();
 
-    const passOk = await bcrypt.compare(String(pass ?? ''), passwordHash);
+        if (loginAttempts.size > 500) {
+            for (const [key, val] of loginAttempts) {
+                if (now > val.resetAt) loginAttempts.delete(key);
+            }
+        }
 
-    if (login === loginTrue && passOk) {
-        req.session.isAdmin = true;
-        if (remember) req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
-        res.send('Успешно');
-    } else {
-        res.status(401).send('Неверно');
+        let record = loginAttempts.get(ip);
+        if (record && now > record.resetAt) {
+            loginAttempts.delete(ip);
+            record = null;
+        }
+
+        if (record && record.count >= MAX_LOGIN_ATTEMPTS) {
+            const waitMin = Math.ceil((record.resetAt - now) / 60000);
+            return res.status(429).send(`Слишком много попыток. Попробуйте через ${waitMin} мин.`);
+        }
+
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+        const login = typeof body.login === 'string' ? body.login : '';
+        const pass = typeof body.pass === 'string' ? body.pass : '';
+        const remember = Boolean(body.remember);
+
+        const authCfg = aboutData?.auth;
+        if (!authCfg?.login || !authCfg?.passwordHash) {
+            console.error('Не настроен блок aboutData.auth');
+            return res.status(500).send('Ошибка настройки авторизации');
+        }
+
+        const passOk = await bcrypt.compare(pass, authCfg.passwordHash);
+
+        if (login === authCfg.login && passOk) {
+            loginAttempts.delete(ip);
+            req.session.isAdmin = true;
+            if (remember) req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
+            return res.send('Успешно');
+        }
+
+        if (!record) {
+            loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+        } else {
+            record.count += 1;
+        }
+
+        return res.status(401).send('Неверно');
+    } catch (err) {
+        console.error(err);
+        return res.status(500).send('Внутренняя ошибка сервера');
     }
 }
 

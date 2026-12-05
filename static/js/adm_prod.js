@@ -22,7 +22,7 @@
     prodListEl.addEventListener('click', showModalProd);
     sendBtn.addEventListener('click', addProd);
     editBtn.addEventListener('click', editProd);
-    
+
     if (closeBtn) {
         closeBtn.addEventListener('click', closeModal);
     }
@@ -52,15 +52,15 @@
             prodDesc.value = prod.desc;
             prodCat.value = prod.categorie;
             prodActive.checked = Boolean(prod.active);
-            // if (prod.active) prodActive.checked = true;
-            // else prodActive.checked = false;
+            prodImage.value = ''; 
             overlay.classList.add('is-open');
         }
     }
     function closeModal() {
         if (overlay) overlay.classList.remove('is-open');
+        if (prodImage) prodImage.value = ''; 
     }
-    
+
     async function editProd() {
         const name = prodName.value;
         const photo = prodImage.files[0];

@@ -36,14 +36,14 @@
             catName.value = cat.title;
             if (cat.active) catActive.checked = true;
             else catActive.checked = false;
+            catImage.value = ''; 
             overlay.classList.add('is-open');
         }
     }
 
-
-
     function closeModal() {
         if (overlay) overlay.classList.remove('is-open');
+        if (catImage) catImage.value = ''; 
     }
 
 
