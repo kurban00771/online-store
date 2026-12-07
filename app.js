@@ -59,18 +59,27 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // 5. СЕССИИ (подключаются только после статики)
+
+const isProd = process.env.NODE_ENV === 'production';
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (isProd && !sessionSecret) {
+    throw new Error('Задайте переменную окружения SESSION_SECRET для запуска в production');
+}
+
 app.use(session({
     store: new FileStore({
         path: path.join(__dirname, 'sessions'),
         ttl: 30 * 24 * 60 * 60,
         reapInterval: 24 * 60 * 60
     }),
-    secret: process.env.SESSION_SECRET || '8f9d2a7b4c1e6f039a8b5d2c7e4f1a098b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e',
+    secret: sessionSecret || 'dev-only-local-secret',
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        sameSite: 'lax'
+        sameSite: 'lax',
+        secure: isProd
     }
 }));
 
@@ -147,6 +156,27 @@ function getNextId(list) {
     return Math.max(0, ...list.map(el => Number(el.id) || 0)) + 1;
 }
 
+const aboutPath = path.join(__dirname, 'db', 'about.json');
+const catPath = path.join(__dirname, 'db', 'categories.json');
+const prodPath = path.join(__dirname, 'db', 'products.json');
+
+function saveJsonAtomic(filePath, data) {
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.round(Math.random() * 1e6)}.tmp`;
+    const content = JSON.stringify(data, null, 2);
+
+    try {
+        fs.writeFileSync(tmpPath, content, 'utf8');
+        fs.renameSync(tmpPath, filePath);
+    } catch (err) {
+        if (fs.existsSync(tmpPath)) {
+            try {
+                fs.unlinkSync(tmpPath);
+            } catch (_) {}
+        }
+        throw err;
+    }
+}
+
 function catchError(err, req, res, next) {
     console.error(err);
 
@@ -213,7 +243,7 @@ function makeUpload(dir) {
     return multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
 }
 
-function editContPhot(req, res) {
+function editContPhot(req, res, next) {
     const photMain = req.files?.photMain?.[0]?.filename || null;
     const phot1 = req.files?.phot1?.[0]?.filename || null;
     const phot2 = req.files?.phot2?.[0]?.filename || null;
@@ -226,15 +256,25 @@ function editContPhot(req, res) {
     const oldImg4 = aboutData.cont_img3;
     const oldImg5 = aboutData.cont_img4;
 
-    if (photMain) aboutData.img_bg = photMain;
-    if (phot1) aboutData.cont_img1 = phot1;
-    if (phot2) aboutData.cont_img2 = phot2;
-    if (phot3) aboutData.cont_img3 = phot3;
-    if (phot4) aboutData.cont_img4 = phot4;
+    const nextAboutData = { ...aboutData };
+    if (photMain) nextAboutData.img_bg = photMain;
+    if (phot1) nextAboutData.cont_img1 = phot1;
+    if (phot2) nextAboutData.cont_img2 = phot2;
+    if (phot3) nextAboutData.cont_img3 = phot3;
+    if (phot4) nextAboutData.cont_img4 = phot4;
 
+    try {
+        saveJsonAtomic(aboutPath, nextAboutData);
+    } catch (err) {
+        removeFile(req.files?.photMain?.[0]?.path);
+        removeFile(req.files?.phot1?.[0]?.path);
+        removeFile(req.files?.phot2?.[0]?.path);
+        removeFile(req.files?.phot3?.[0]?.path);
+        removeFile(req.files?.phot4?.[0]?.path);
+        return next(err);
+    }
 
-    // Сначала пишем в JSON, потом отправляем ответ клиенту
-    fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData, null, 2));
+    Object.assign(aboutData, nextAboutData);
 
     if (photMain && oldImg1) removeFile(path.join(aboutDir, oldImg1));
     if (phot1 && oldImg2) removeFile(path.join(aboutDir, oldImg2));
@@ -242,22 +282,23 @@ function editContPhot(req, res) {
     if (phot3 && oldImg4) removeFile(path.join(aboutDir, oldImg4));
     if (phot4 && oldImg5) removeFile(path.join(aboutDir, oldImg5));
 
-
     res.json({ message: 'Фотографии успешно загружены' });
 }
 
 function editAddr(req, res) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const nextAboutData = { ...aboutData };
 
-    if (typeof body.addr1 === 'string') aboutData.address1 = body.addr1.trim();
-    if (typeof body.addr2 === 'string') aboutData.address2 = body.addr2.trim();
+    if (typeof body.addr1 === 'string') nextAboutData.address1 = body.addr1.trim();
+    if (typeof body.addr2 === 'string') nextAboutData.address2 = body.addr2.trim();
 
-    fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData, null, 2));
+    saveJsonAtomic(aboutPath, nextAboutData);
+    Object.assign(aboutData, nextAboutData);
 
     res.json({ message: 'Страница «О нас» изменена' });
 }
 
-function editAbout(req, res) {
+function editAbout(req, res, next) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
 
     const photo1 = req.files?.photo1?.[0]?.filename || null;
@@ -266,15 +307,24 @@ function editAbout(req, res) {
     const oldImg1 = aboutData.about_img1;
     const oldImg2 = aboutData.about_img2;
 
-    if (typeof body.title1 === 'string') aboutData.title_top = body.title1.trim();
-    if (typeof body.desc1 === 'string') aboutData.desc = body.desc1.trim();
-    if (typeof body.title2 === 'string') aboutData.about_title = body.title2.trim();
-    if (typeof body.desc2 === 'string') aboutData.about_desc = body.desc2.trim();
+    const nextAboutData = { ...aboutData };
+    if (typeof body.title1 === 'string') nextAboutData.title_top = body.title1.trim();
+    if (typeof body.desc1 === 'string') nextAboutData.desc = body.desc1.trim();
+    if (typeof body.title2 === 'string') nextAboutData.about_title = body.title2.trim();
+    if (typeof body.desc2 === 'string') nextAboutData.about_desc = body.desc2.trim();
 
-    if (photo1) aboutData.about_img1 = photo1;
-    if (photo2) aboutData.about_img2 = photo2;
+    if (photo1) nextAboutData.about_img1 = photo1;
+    if (photo2) nextAboutData.about_img2 = photo2;
 
-    fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData, null, 2));
+    try {
+        saveJsonAtomic(aboutPath, nextAboutData);
+    } catch (err) {
+        removeFile(req.files?.photo1?.[0]?.path);
+        removeFile(req.files?.photo2?.[0]?.path);
+        return next(err);
+    }
+
+    Object.assign(aboutData, nextAboutData);
 
     if (photo1 && oldImg1) removeFile(path.join(aboutDir, oldImg1));
     if (photo2 && oldImg2) removeFile(path.join(aboutDir, oldImg2));
@@ -282,7 +332,7 @@ function editAbout(req, res) {
     res.json({ message: 'Страница «О нас» изменена' });
 }
 
-function editProd(req, res) {
+function editProd(req, res, next) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const name = typeof body.name === 'string' ? body.name.trim() : '';
 
@@ -314,17 +364,28 @@ function editProd(req, res) {
     }
     const oldImg = prod.img;
 
-    prod.title = name;
-    prod.price = price;
-    if (typeof body.desc === 'string') prod.desc = body.desc.trim();
-    prod.categorie = categorie;
-    if (photoName) prod.img = photoName;
+    const updatedProd = {
+        ...prod,
+        title: name,
+        price,
+        categorie
+    };
+    if (typeof body.desc === 'string') updatedProd.desc = body.desc.trim();
+    if (photoName) updatedProd.img = photoName;
     if (body.active !== undefined) {
-        prod.active = (body.active == 'false') ? false : true;
+        updatedProd.active = (body.active == 'false') ? false : true;
     }
 
-    // Сначала пишем в JSON, потом отправляем ответ клиенту
-    fs.writeFileSync(path.join(__dirname, 'db', 'products.json'), JSON.stringify(prodData, null, 2));
+    const nextProdData = prodData.map(el => (el === prod ? updatedProd : el));
+
+    try {
+        saveJsonAtomic(prodPath, nextProdData);
+    } catch (err) {
+        removeFile(req.file?.path);
+        return next(err);
+    }
+
+    Object.assign(prod, updatedProd);
 
     if (photoName && oldImg) removeFile(path.join(prodDir, oldImg));
 
@@ -333,7 +394,7 @@ function editProd(req, res) {
     });
 }
 
-function addProd(req, res) {
+function addProd(req, res, next) {
     if (!req.file) {
         return res.status(400).json({ error: 'Выберите фото' });
     }
@@ -363,11 +424,17 @@ function addProd(req, res) {
     }
 
     const id = getNextId(prodData);
+    const newProd = { id, title: name, img: photoName, active: true, desc, price, categorie };
+    const nextProdData = [...prodData, newProd];
 
-    prodData.push({ id, title: name, img: photoName, active: true, desc, price, categorie });
+    try {
+        saveJsonAtomic(prodPath, nextProdData);
+    } catch (err) {
+        removeFile(req.file?.path);
+        return next(err);
+    }
 
-    // Сначала пишем в JSON, потом отправляем ответ клиенту
-    fs.writeFileSync(path.join(__dirname, 'db', 'products.json'), JSON.stringify(prodData, null, 2));
+    prodData.push(newProd);
 
     res.json({
         message: 'Файл успешно загружен',
@@ -377,7 +444,7 @@ function addProd(req, res) {
     });
 }
 
-function editCat(req, res) {
+function editCat(req, res, next) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const name = typeof body.name === 'string' ? body.name.trim() : '';
 
@@ -396,14 +463,25 @@ function editCat(req, res) {
     }
     const oldImg = cat.img;
 
-    cat.title = name;
-    if (photoName) cat.img = photoName;
+    const updatedCat = {
+        ...cat,
+        title: name
+    };
+    if (photoName) updatedCat.img = photoName;
     if (body.active !== undefined) {
-        cat.active = (body.active == 'false') ? false : true;
+        updatedCat.active = (body.active == 'false') ? false : true;
     }
 
-    // Сначала пишем в JSON, потом отправляем ответ клиенту
-    fs.writeFileSync(path.join(__dirname, 'db', 'categories.json'), JSON.stringify(catData, null, 2));
+    const nextCatData = catData.map(el => (el === cat ? updatedCat : el));
+
+    try {
+        saveJsonAtomic(catPath, nextCatData);
+    } catch (err) {
+        removeFile(req.file?.path);
+        return next(err);
+    }
+
+    Object.assign(cat, updatedCat);
 
     if (photoName && oldImg) removeFile(path.join(catDir, oldImg));
 
@@ -412,7 +490,7 @@ function editCat(req, res) {
     });
 }
 
-function addCat(req, res) {
+function addCat(req, res, next) {
     if (!req.file) {
         return res.status(400).json({ error: 'Выберите фото' });
     }
@@ -427,11 +505,17 @@ function addCat(req, res) {
 
     const photoName = req.file.filename;
     const id = getNextId(catData);
+    const newCat = { id, title: name, img: photoName, active: true };
+    const nextCatData = [...catData, newCat];
 
-    catData.push({ id, title: name, img: photoName, active: true });
+    try {
+        saveJsonAtomic(catPath, nextCatData);
+    } catch (err) {
+        removeFile(req.file?.path);
+        return next(err);
+    }
 
-    // Сначала пишем в JSON, потом отправляем ответ клиенту
-    fs.writeFileSync(path.join(__dirname, 'db', 'categories.json'), JSON.stringify(catData, null, 2));
+    catData.push(newCat);
 
     res.json({
         message: 'Файл успешно загружен',
@@ -442,13 +526,14 @@ function addCat(req, res) {
 }
 
 function editPhones(req, res) {
-    const phones = req.body.phones;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const phones = body.phones;
     if (!Array.isArray(phones)) {
         return res.status(400).json({ error: 'Некорректные данные' });
     }
     const cleanPhones = phones.map(item => {
-        const tel = String(item.tel || '').replace(/[^\d+]/g, '');
-        const view = String(item.view || '').trim();
+        const tel = String(item?.tel || '').replace(/[^\d+]/g, '');
+        const view = String(item?.view || '').trim();
         return {
             tel,
             view: view || tel
@@ -456,22 +541,23 @@ function editPhones(req, res) {
     })
     // .filter(item => item.tel);
 
+    const nextAboutData = { ...aboutData, phones: cleanPhones };
+    saveJsonAtomic(aboutPath, nextAboutData);
     aboutData.phones = cleanPhones;
-
-    fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData, null, 2));
 
     res.json({ message: 'Телефоны изменены' });
 }
 
 function editSet(req, res) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const nextAboutData = { ...aboutData };
 
-    if (typeof body.tg === 'string') aboutData.telegram = body.tg.trim();
-    if (typeof body.wts === 'string') aboutData.wts = body.wts.trim();
-    if (typeof body.max === 'string') aboutData.max = body.max.trim();
+    if (typeof body.tg === 'string') nextAboutData.telegram = body.tg.trim();
+    if (typeof body.wts === 'string') nextAboutData.wts = body.wts.trim();
+    if (typeof body.max === 'string') nextAboutData.max = body.max.trim();
 
-    // Сначала пишем в JSON, потом отправляем ответ клиенту
-    fs.writeFileSync(path.join(__dirname, 'db', 'about.json'), JSON.stringify(aboutData));
+    saveJsonAtomic(aboutPath, nextAboutData);
+    Object.assign(aboutData, nextAboutData);
 
     res.json({
         message: 'Настройки изменены',
@@ -609,9 +695,12 @@ function index(req, res) {
     res.render('index.hbs', { aboutData, catData, prodData });
 }
 
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
+
 function listen() {
-    console.log('Servak sluhaet');
+    console.log(`Servak sluhaet http://${HOST}:${PORT}`);
 }
 
 // 10. ЗАПУСК СЕРВЕРА СТРОГО В САМОМ КОНЦЕ ФАЙЛА
-app.listen(3000, listen);
+app.listen(PORT, HOST, listen);
