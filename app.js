@@ -9,12 +9,12 @@ const bcrypt = require('bcrypt');
 const session = require('express-session');
 const FileStore = require('session-file-store')(session);
 const multer = require('multer');
-const bodyParser = require('body-parser');
-const uep = bodyParser.urlencoded({ extended: false });
+// const bodyParser = require('body-parser');
+// const uep = bodyParser.urlencoded({ extended: false });
 const aboutData = require('./db/about.json');
 const catData = require('./db/categories.json');
 const prodData = require('./db/products.json');
-const { emitWarning } = require('process');
+// const { emitWarning } = require('process');
 
 // 2. ПОДГОТОВКА ПАПКИ И MULTER ДЛЯ ЗАГРУЗКИ ФОТО
 
@@ -131,16 +131,22 @@ app.get('/get_prod', requireAuth, getProd);
 app.get('/get_cat', requireAuth, getCat);
 app.post('/check_auth', checkAuth);
 
-app.use('/admin/auth', auth);
+app.get('/admin/auth', auth);
 app.use('/admin', requireAuth);
-app.use('/admin/settings', adminSet);
-app.use('/admin/products', adminProd);
-app.use('/admin/categories', adminCat);
+app.get('/admin', (req, res) => res.redirect('/admin/categories'));
+app.get('/admin/settings', adminSet);
+app.get('/admin/products', adminProd);
+app.get('/admin/categories', adminCat);
 
-app.use('/category', category);
-app.use('/contact', contact);
-app.use('/about', about);
-app.use('/', index);
+app.get('/category', category);
+app.get('/contact', contact);
+app.get('/about', about);
+app.get('/', index);
+
+app.use((req, res) => {
+    res.status(404).send('Страница не найдена');
+});
+
 app.use(catchError);
 
 // 9. ФУНКЦИИ-ОБРАБОТЧИКИ
@@ -637,19 +643,19 @@ async function checkAuth(req, res) {
 }
 
 function adminSet(req, res) {
-    res.render('admin_set.hbs');
+    res.render('admin_set.hbs', { pageTitle: 'Админка — Настройки' });
 }
 
 function adminProd(req, res) {
-    res.render('admin_prod.hbs', { aboutData, catData, prodData });
+    res.render('admin_prod.hbs', { aboutData, catData, prodData, pageTitle: 'Админка — Товары' });
 }
 
 function adminCat(req, res) {
-    res.render('admin_cat.hbs');
+    res.render('admin_cat.hbs', { pageTitle: 'Админка — Категории' });
 }
 
 function auth(req, res) {
-    res.render('auth.hbs');
+    res.render('auth.hbs', { pageTitle: 'Вход в админ-панель' });
 }
 
 function category(req, res) {
@@ -677,22 +683,23 @@ function category(req, res) {
         catData,
         activeCats,
         currentCat,
-        categoryProducts
+        categoryProducts,
+        pageTitle: currentCat ? `${currentCat.title} — Столовая №1` : 'Категория не найдена — Столовая №1'
     });
 
     // res.render('category.hbs', { aboutData, catData, prodData });
 }
 
 function contact(req, res) {
-    res.render('contact.hbs', { aboutData, catData, prodData });
+    res.render('contact.hbs', { aboutData, catData, prodData, pageTitle: 'Контакты — Столовая №1' });
 }
 
 function about(req, res) {
-    res.render('about.hbs', { aboutData, catData, prodData });
+    res.render('about.hbs', { aboutData, catData, prodData, pageTitle: 'О нас — Столовая №1' });
 }
 
 function index(req, res) {
-    res.render('index.hbs', { aboutData, catData, prodData });
+    res.render('index.hbs', { aboutData, catData, prodData, pageTitle: 'Столовая №1 в Дербенте' });
 }
 
 const PORT = Number(process.env.PORT) || 3000;

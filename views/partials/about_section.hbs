@@ -19,15 +19,17 @@
     </div>
 </section>
 
+{{#if aboutData.workTime}}
 <section class="working">
     <div class="working__wrapper">
         <h2 class="working__h2">Прием заказов</h2>
         <img src="/img/table.png" alt="" class="working__img">
         <p class="working__line"></p>
         <img src="/img/clock.png" alt="" class="working__img">
-        <p class="working__text">c 9:00 до 21:30 ежедневно</p>
+        <p class="working__text">{{aboutData.workTime}}</p>
     </div>
 </section>
+{{/if}}
 
 <section class="history">
     <div class="container">
