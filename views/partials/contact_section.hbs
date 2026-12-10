@@ -1,37 +1,112 @@
-<section class="contact-section">
+<section class="contact">
     <div class="container">
-        <div class="contact__top">
-            <div class="contact__wrapper-left">
-                <img src="/img/about/{{aboutData.img_bg}}" alt="" class="contact__right-img">
-            </div>
-            <div class="contact__wrapper-right">
-                <h2 class="contact__wrapper-h2">Наши адреса:</h2>
-                <p class="contact__wrapper-text">Дербент</p>
-                <p class="contact__wrapper-text">{{aboutData.address1}}</p>
-                <p class="contact__wrapper-text">{{aboutData.address2}}</p>
-                {{!-- {{#each aboutData.address}}
-                <p class="contact__wrapper-text">{{this}}</p>
-                {{/each}} --}}
-            </div>
+        <div class="contact__head">
+            <h1 class="contact__title">Контакты</h1>
         </div>
-        <div class="contact__bottom">
-            <div class="contact__bottom-left">
-                <h2 class="contact__wrapper-h2">Приём заказов</h2>
-                {{#each aboutData.phones}}
-                <a href="tel:{{this.tel}}" class="contact__wrapper-text">{{this.view}}</a>
-                {{/each}}
-                <h2 class="contact__wrapper-h2">Заказ столиков</h2>
-                {{#each aboutData.phones}}
-                <a href="tel:{{this.tel}}" class="contact__wrapper-text">{{this.view}}</a>
-                {{/each}}
+
+        <div class="contact__top">
+            <div class="contact__info">
+                <div class="contact__card">
+                    <h2 class="contact__card-title">Адреса и график</h2>
+
+                    <address class="contact__address">
+                        <p class="contact__city">Дербент</p>
+                        {{#if aboutData.address1}}
+                        <p class="contact__street">{{aboutData.address1}}</p>
+                        {{/if}}
+                        {{#if aboutData.address2}}
+                        <p class="contact__street">{{aboutData.address2}}</p>
+                        {{/if}}
+                    </address>
+
+                    {{#if aboutData.workTime}}
+                    <div class="contact__schedule">
+                        <span class="contact__label">Режим работы</span>
+                        <p class="contact__time">{{aboutData.workTime}}</p>
+                    </div>
+                    {{/if}}
+                </div>
+
+                <div class="contact__card">
+                    <h2 class="contact__card-title">Связь с нами</h2>
+
+                    <div class="contact__phones">
+                        {{#each aboutData.phones}}
+                        {{#if this.tel}}
+                        <div class="contact__phone-item">
+                            <span class="contact__label">
+                                {{#if @first}}Приём заказов{{else}}Бронь столиков{{/if}}
+                            </span>
+                            <a href="tel:{{this.tel}}" class="contact__phone-link">{{this.view}}</a>
+                        </div>
+                        {{/if}}
+                        {{/each}}
+                    </div>
+
+                    <div class="contact__social">
+                        <span class="contact__label">Мессенджеры</span>
+                        <div class="contact__social-row">
+                            {{#if aboutData.telegram}}
+                            <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer" class="contact__social-btn">
+                                <img src="/img/telegram.svg" alt="" class="contact__social-icon" width="20" height="20">
+                                <span>Telegram</span>
+                            </a>
+                            {{/if}}
+                            {{#if aboutData.wts}}
+                            <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer" class="contact__social-btn">
+                                <img src="/img/wts.svg" alt="" class="contact__social-icon" width="20" height="20">
+                                <span>WhatsApp</span>
+                            </a>
+                            {{/if}}
+                            {{#if aboutData.max}}
+                            <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer" class="contact__social-btn">
+                                <img src="/img/max.svg" alt="" class="contact__social-icon" width="20" height="20">
+                                <span>Max</span>
+                            </a>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="contact__bottom-right">
-                <img src="/img/about/{{aboutData.cont_img1}}" alt="" class="contact__bottom-img">
-                <img src="/img/about/{{aboutData.cont_img2}}" alt="" class="contact__bottom-img">
-                <img src="/img/about/{{aboutData.cont_img3}}" alt="" class="contact__bottom-img">
-                <img src="/img/about/{{aboutData.cont_img4}}" alt="" class="contact__bottom-img">
+
+            {{#if aboutData.img_bg}}
+            <div class="contact__hero">
+                <div class="contact__hero-frame">
+                    <img
+                        src="/img/about/{{aboutData.img_bg}}"
+                        alt="Заведение"
+                        class="contact__hero-img"
+                        decoding="async"
+                    >
+                </div>
+            </div>
+            {{/if}}
+        </div>
+
+        <div class="contact__gallery">
+            <h2 class="contact__gallery-title">Наше заведение</h2>
+            <div class="contact__gallery-grid">
+                {{#if aboutData.cont_img1}}
+                <div class="contact__gallery-frame">
+                    <img src="/img/about/{{aboutData.cont_img1}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                </div>
+                {{/if}}
+                {{#if aboutData.cont_img2}}
+                <div class="contact__gallery-frame">
+                    <img src="/img/about/{{aboutData.cont_img2}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                </div>
+                {{/if}}
+                {{#if aboutData.cont_img3}}
+                <div class="contact__gallery-frame">
+                    <img src="/img/about/{{aboutData.cont_img3}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                </div>
+                {{/if}}
+                {{#if aboutData.cont_img4}}
+                <div class="contact__gallery-frame">
+                    <img src="/img/about/{{aboutData.cont_img4}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                </div>
+                {{/if}}
             </div>
         </div>
     </div>
 </section>
-
