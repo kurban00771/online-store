@@ -87,18 +87,30 @@ app.use(session({
 app.set('view engine', 'hbs');
 hbs.registerPartials(path.join(__dirname, 'views', 'partials'));
 
-
-
 // 7. MIDDLEWARE И ПРОВЕРКА АВТОРИЗАЦИИ
 app.use((req, res, next) => {
     res.locals.req = req;
+    res.locals.currentYear = new Date().getFullYear();
     res.locals.activeNav = {
+        home: req.path === '/',
+        about: req.path === '/about',
+        contact: req.path === '/contact',
         cat: req.path.startsWith('/admin/categories'),
         prod: req.path.startsWith('/admin/products'),
         set: req.path.startsWith('/admin/settings'),
     };
+    res.locals.sitePhones = (Array.isArray(aboutData.phones) ? aboutData.phones : [])
+        .filter(item => item && item.tel)
+        .map(item => ({
+            telEnc: encodePhonePart(item.tel),
+            viewEnc: encodePhonePart(item.view || item.tel),
+        }));
     next();
 });
+
+function encodePhonePart(str) {
+    return Buffer.from(String(str || ''), 'utf8').toString('base64');
+}
 
 function requireAuth(req, res, next) {
     if (req.session && req.session.isAdmin) return next();
@@ -301,7 +313,7 @@ function editAddr(req, res) {
     saveJsonAtomic(aboutPath, nextAboutData);
     Object.assign(aboutData, nextAboutData);
 
-    res.json({ message: 'Страница «О нас» изменена' });
+    res.json({ message: 'Адрес изменён' });
 }
 
 function editAbout(req, res, next) {
@@ -691,7 +703,14 @@ function category(req, res) {
 }
 
 function contact(req, res) {
-    res.render('contact.hbs', { aboutData, catData, prodData, pageTitle: 'Контакты — Столовая №1' });
+    const hasSocials = Boolean(aboutData.telegram || aboutData.wts || aboutData.max);
+    res.render('contact.hbs', {
+        aboutData,
+        catData,
+        prodData,
+        hasSocials,
+        pageTitle: 'Контакты — Столовая №1'
+    });
 }
 
 function about(req, res) {

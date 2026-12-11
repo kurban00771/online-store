@@ -37,11 +37,35 @@
 }
 
 .header__link {
+    position: relative;
+    padding-block: 4px;
     font-size: 16px;
     font-weight: 500;
     color: var(--site-text);
     white-space: nowrap;
     transition: color var(--site-transition);
+
+    &:focus-visible {
+        outline: 2px solid var(--site-accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    &.header__link--active {
+        color: var(--site-accent);
+        font-weight: 600;
+
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -2px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--site-accent);
+        }
+    }
 }
 
 .header__right {
@@ -246,6 +270,10 @@
 
             &:active {
                 opacity: 0.6;
+            }
+
+            &.menu__link--active {
+                color: var(--site-accent);
             }
         }
 

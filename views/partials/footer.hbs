@@ -15,19 +15,22 @@
                     </nav>
 
                     <div class="footer__social-row">
-                        {{#if aboutData.max}}
-                        <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn" aria-label="Max">
-                            <img src="/img/max.svg" alt="" class="footer__social-icon">
+                        {{#if aboutData.telegram}}
+                        <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer"
+                            class="footer__social-btn" aria-label="Telegram">
+                            <img src="/img/telegram.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
                         {{#if aboutData.wts}}
-                        <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn" aria-label="WhatsApp">
+                        <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn"
+                            aria-label="WhatsApp">
                             <img src="/img/wts.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
-                        {{#if aboutData.telegram}}
-                        <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn" aria-label="Telegram">
-                            <img src="/img/telegram.svg" alt="" class="footer__social-icon">
+                        {{#if aboutData.max}}
+                        <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn"
+                            aria-label="Max">
+                            <img src="/img/max.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
                     </div>
@@ -76,11 +79,12 @@
         <div class="container">
             <div class="footer__copy-row">
                 <p class="footer__copy-text">
-                    &copy; 2025–<script>document.write(new Date().getFullYear());</script>. Все права защищены.
+                    &copy; 2025–{{currentYear}}. Все права защищены.
                 </p>
                 <p class="footer__copy-text">
                     Сайт создан на
-                    <a href="https://labloop.ru" class="footer__copy-link" target="_blank" rel="noopener noreferrer">LabLoop.ru</a>
+                    <a href="https://labloop.ru" class="footer__copy-link" target="_blank"
+                        rel="noopener noreferrer">LabLoop.ru</a>
                 </p>
             </div>
         </div>

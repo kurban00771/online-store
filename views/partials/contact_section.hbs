@@ -7,7 +7,7 @@
         <div class="contact__top">
             <div class="contact__info">
                 <div class="contact__card">
-                    <h2 class="contact__card-title">Адреса и график</h2>
+                    <h2 class="contact__card-title">Адрес и график</h2>
 
                     <address class="contact__address">
                         <p class="contact__city">Дербент</p>
@@ -31,15 +31,14 @@
                     <h2 class="contact__card-title">Связь с нами</h2>
 
                     <div class="contact__phones">
-                        {{#each aboutData.phones}}
-                        {{#if this.tel}}
+                        {{#each sitePhones}}
                         <div class="contact__phone-item">
                             <span class="contact__label">
-                                {{#if @first}}Приём заказов{{else}}Бронь столиков{{/if}}
+                                {{#if @first}}Основной номер{{else}}Дополнительный номер{{/if}}
                             </span>
-                            <a href="tel:{{this.tel}}" class="contact__phone-link">{{this.view}}</a>
+                            <a href="/contact" class="contact__phone-link js-phone" data-t="{{this.telEnc}}"
+                                data-v="{{this.viewEnc}}">Позвонить</a>
                         </div>
-                        {{/if}}
                         {{/each}}
                     </div>
 
@@ -47,20 +46,23 @@
                         <span class="contact__label">Мессенджеры</span>
                         <div class="contact__social-row">
                             {{#if aboutData.telegram}}
-                            <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer" class="contact__social-btn">
-                                <img src="/img/telegram.svg" alt="" class="contact__social-icon" width="20" height="20">
+                            <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer"
+                                class="contact__social-btn">
+                                <img src="/img/telegram.svg" alt="" class="contact__social-icon" width="18" height="18">
                                 <span>Telegram</span>
                             </a>
                             {{/if}}
                             {{#if aboutData.wts}}
-                            <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer" class="contact__social-btn">
-                                <img src="/img/wts.svg" alt="" class="contact__social-icon" width="20" height="20">
+                            <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer"
+                                class="contact__social-btn">
+                                <img src="/img/wts.svg" alt="" class="contact__social-icon" width="18" height="18">
                                 <span>WhatsApp</span>
                             </a>
                             {{/if}}
                             {{#if aboutData.max}}
-                            <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer" class="contact__social-btn">
-                                <img src="/img/max.svg" alt="" class="contact__social-icon" width="20" height="20">
+                            <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer"
+                                class="contact__social-btn">
+                                <img src="/img/max.svg" alt="" class="contact__social-icon" width="18" height="18">
                                 <span>Max</span>
                             </a>
                             {{/if}}
@@ -72,38 +74,38 @@
             {{#if aboutData.img_bg}}
             <div class="contact__hero">
                 <div class="contact__hero-frame">
-                    <img
-                        src="/img/about/{{aboutData.img_bg}}"
-                        alt="Заведение"
-                        class="contact__hero-img"
-                        decoding="async"
-                    >
+                    <img src="/img/about/{{aboutData.img_bg}}" alt="Столовая" class="contact__hero-img"
+                        decoding="async">
                 </div>
             </div>
             {{/if}}
         </div>
 
         <div class="contact__gallery">
-            <h2 class="contact__gallery-title">Наше заведение</h2>
+            <h2 class="contact__gallery-title">Как нас найти</h2>
             <div class="contact__gallery-grid">
                 {{#if aboutData.cont_img1}}
                 <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img1}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                    <img src="/img/about/{{aboutData.cont_img1}}" alt="Вход в столовую с улицы" class="contact__gallery-img"
+                        decoding="async" loading="lazy">
                 </div>
                 {{/if}}
                 {{#if aboutData.cont_img2}}
                 <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img2}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                    <img src="/img/about/{{aboutData.cont_img2}}" alt="Вывеска у входа" class="contact__gallery-img"
+                        decoding="async" loading="lazy">
                 </div>
                 {{/if}}
                 {{#if aboutData.cont_img3}}
                 <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img3}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                    <img src="/img/about/{{aboutData.cont_img3}}" alt="Обеденный зал" class="contact__gallery-img"
+                        decoding="async" loading="lazy">
                 </div>
                 {{/if}}
                 {{#if aboutData.cont_img4}}
                 <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img4}}" alt="Интерьер заведения" class="contact__gallery-img" decoding="async" loading="lazy">
+                    <img src="/img/about/{{aboutData.cont_img4}}" alt="Линия раздачи" class="contact__gallery-img"
+                        decoding="async" loading="lazy">
                 </div>
                 {{/if}}
             </div>

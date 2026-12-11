@@ -72,7 +72,7 @@
             const err = await res.json();
             return alert(err.error)
         }
-        alert('Страница о нас изменена');
+        alert('Фото контактов сохранена');
         window.location.reload();
     }
 

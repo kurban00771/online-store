@@ -1,19 +1,34 @@
 <header class="header">
     <div class="container">
         <div class="header__left">
-            <a href="/" class="header__logo-link">
+            <a href="/" class="header__logo-link" aria-label="На главную">
                 <img src="/img/logo.png" alt="Логотип" class="header__logo">
             </a>
             <nav class="header__nav" aria-label="Основная навигация">
-                <a href="/contact" class="header__link">Контакты</a>
-                <a href="/about" class="header__link">О нас</a>
+                <a
+                    href="/about"
+                    class="header__link{{#if activeNav.about}} header__link--active{{/if}}"
+                    {{#if activeNav.about}}aria-current="page"{{/if}}
+                >О нас</a>
+                <a
+                    href="/contact"
+                    class="header__link{{#if activeNav.contact}} header__link--active{{/if}}"
+                    {{#if activeNav.contact}}aria-current="page"{{/if}}
+                >Контакты</a>
             </nav>
         </div>
 
         <div class="header__right">
+            {{#if sitePhones.length}}
             <div class="header__phones">
-                {{#each aboutData.phones}}
-                <a href="tel:{{this.tel}}" class="header__phone" aria-label="Позвонить {{this.view}}">
+                {{#each sitePhones}}
+                <a
+                    href="/contact"
+                    class="header__phone js-phone"
+                    data-t="{{this.telEnc}}"
+                    data-v="{{this.viewEnc}}"
+                    aria-label="Позвонить"
+                >
                     <img
                         src="/img/{{#if @first}}ph1.svg{{else}}ph2.svg{{/if}}"
                         alt=""
@@ -21,10 +36,11 @@
                         width="20"
                         height="20"
                     >
-                    <span class="header__phone-text">{{this.view}}</span>
+                    <span class="header__phone-text js-phone-text">Позвонить</span>
                 </a>
                 {{/each}}
             </div>
+            {{/if}}
 
             <nav class="menu" aria-label="Мобильное меню">
                 <button type="button" class="menu__btn" aria-label="Открыть меню">
@@ -34,19 +50,38 @@
                 </button>
                 <ul class="menu__list">
                     <li class="menu__item">
-                        <a href="/" class="menu__link">Главная</a>
+                        <a
+                            href="/"
+                            class="menu__link{{#if activeNav.home}} menu__link--active{{/if}}"
+                            {{#if activeNav.home}}aria-current="page"{{/if}}
+                        >Главная</a>
                     </li>
                     <li class="menu__item">
-                        <a href="/contact" class="menu__link">Контакты</a>
+                        <a
+                            href="/about"
+                            class="menu__link{{#if activeNav.about}} menu__link--active{{/if}}"
+                            {{#if activeNav.about}}aria-current="page"{{/if}}
+                        >О нас</a>
                     </li>
                     <li class="menu__item">
-                        <a href="/about" class="menu__link">О нас</a>
+                        <a
+                            href="/contact"
+                            class="menu__link{{#if activeNav.contact}} menu__link--active{{/if}}"
+                            {{#if activeNav.contact}}aria-current="page"{{/if}}
+                        >Контакты</a>
                     </li>
+                    {{#if sitePhones.length}}
                     <li class="menu__item menu__item--phones">
-                        {{#each aboutData.phones}}
-                        <a href="tel:{{this.tel}}" class="menu__phone">{{this.view}}</a>
+                        {{#each sitePhones}}
+                        <a
+                            href="/contact"
+                            class="menu__phone js-phone"
+                            data-t="{{this.telEnc}}"
+                            data-v="{{this.viewEnc}}"
+                        >Позвонить</a>
                         {{/each}}
                     </li>
+                    {{/if}}
                 </ul>
             </nav>
         </div>

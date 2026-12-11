@@ -98,18 +98,12 @@
     --site-transition: 0.2s ease;
     --site-container-w: 1320px;
 
-    /* Базовая палитра (оставлена для совместимости с админкой и другими страницами) */
+    /* Базовые цвета для админ-панели и входа */
     --color-dark: #111;
     --color-white: #fff;
     --color-gray: #d7d2c9;
     --color-light-gray: #e3e0da;
-    --color-muted-dark: #393939;
     --color-muted-gray: #7a7874;
-    --color-background: #ededed;
-
-    --color-dark-transparent: #000000b3;
-    --color-gray-transparent: #0000000f;
-    --color-muted-gray-transparent: #7a787438;
 
     /* Токены админ-панели */
     --admin-bg: #f4f3ef;
