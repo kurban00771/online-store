@@ -1,3 +1,9 @@
 node_modules/
 sessions/
 TODO_RELEASE.md
+
+db/*.json
+db/*.tmp
+static/img/about/
+static/img/categories/
+static/img/products/
