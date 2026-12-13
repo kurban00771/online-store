@@ -81,33 +81,35 @@
             {{/if}}
         </div>
 
-        <div class="contact__gallery">
-            <h2 class="contact__gallery-title">Как нас найти</h2>
-            <div class="contact__gallery-grid">
-                {{#if aboutData.cont_img1}}
-                <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img1}}" alt="Вход в столовую с улицы" class="contact__gallery-img"
-                        decoding="async" loading="lazy">
+        <div class="contact__map">
+            <h2 class="contact__map-title">Как нас найти</h2>
+
+            <div class="contact__map-box">
+                <div class="contact__map-frame">
+                    <a href="https://yandex.ru/maps/org/116800100071/" target="_blank" rel="noopener noreferrer"
+                        class="contact__map-canvas" aria-label="Открыть Столовую № 1 в Яндекс Картах">
+                        <img src="/img/contact-map.avif"
+                            alt="Схема проезда к Столовой № 1: Дербент, проспект Агасиева, 12" width="1800" height="720"
+                            loading="lazy" decoding="async" class="contact__map-img">
+
+                        <span class="contact__map-pin" aria-hidden="true">
+                            <span class="contact__map-pin-label">Столовая № 1</span>
+                            <svg class="contact__map-pin-icon" width="32" height="40" viewBox="0 0 32 40" fill="none">
+                                <path
+                                    d="M16 0C7.163 0 0 7.163 0 16c0 11 16 24 16 24s16-13 16-24C32 7.163 24.837 0 16 0Z"
+                                    fill="currentColor" />
+                                <circle cx="16" cy="15" r="5.5" fill="var(--site-surface)" />
+                            </svg>
+                        </span>
+
+                        <span class="contact__map-badge" aria-hidden="true">Открыть в Яндекс Картах</span>
+                    </a>
+
+                    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+                        class="contact__map-credit">
+                        © OpenStreetMap contributors
+                    </a>
                 </div>
-                {{/if}}
-                {{#if aboutData.cont_img2}}
-                <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img2}}" alt="Вывеска у входа" class="contact__gallery-img"
-                        decoding="async" loading="lazy">
-                </div>
-                {{/if}}
-                {{#if aboutData.cont_img3}}
-                <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img3}}" alt="Обеденный зал" class="contact__gallery-img"
-                        decoding="async" loading="lazy">
-                </div>
-                {{/if}}
-                {{#if aboutData.cont_img4}}
-                <div class="contact__gallery-frame">
-                    <img src="/img/about/{{aboutData.cont_img4}}" alt="Линия раздачи" class="contact__gallery-img"
-                        decoding="async" loading="lazy">
-                </div>
-                {{/if}}
             </div>
         </div>
     </div>

@@ -24,6 +24,8 @@
     background: var(--admin-sidebar-bg);
     border-right: 1px solid var(--admin-border);
     overflow-y: auto;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .sidebar__link {
@@ -83,6 +85,83 @@
 .main__section {
     min-width: 0;
     padding: 32px 40px 48px;
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.admin-topbar__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: var(--admin-radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--admin-text-muted);
+
+    transition:
+        background-color var(--admin-transition),
+        color var(--admin-transition);
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--admin-sidebar-bg);
+            color: var(--admin-text);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
+}
+
+.admin-topbar__form {
+    margin: 0;
+}
+
+.admin-topbar__logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface);
+    color: var(--admin-text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition:
+        background-color var(--admin-transition),
+        border-color var(--admin-transition),
+        color var(--admin-transition);
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--admin-sidebar-bg);
+            border-color: var(--admin-text-muted);
+            color: var(--admin-text);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
 }
 
 .main__h1 {
@@ -944,6 +1023,15 @@ select.modal__prod {
 
     .main__section {
         padding: 16px 12px 32px;
+    }
+
+    .admin-topbar {
+        margin-bottom: 12px;
+    }
+
+    .admin-topbar__logout {
+        min-height: 36px;
+        padding: 6px 12px;
     }
 
     .main__h1 {

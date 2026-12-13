@@ -1,4 +1,5 @@
 <section class="main__section">
+    {{>admin_topbar}}
     <h1 class="main__h1">Настройки</h1>
     <h2 class="main__h2">Социальные ссылки</h2>
     <div class="main__set-block">
@@ -52,22 +53,6 @@
             <p class="main__set-text">Фото в контактах</p>
             <input type="file" class="main__set-input" id="img_bg">
         </label>
-        <label class="main__set-label">
-            <p class="main__set-text">Картинка контактов 1</p>
-            <input type="file" class="main__set-input" id="cont_img1">
-        </label>
-        <label class="main__set-label">
-            <p class="main__set-text">Картинка контактов 2</p>
-            <input type="file" class="main__set-input" id="cont_img2">
-        </label>
-        <label class="main__set-label">
-            <p class="main__set-text">Картинка контактов 3</p>
-            <input type="file" class="main__set-input" id="cont_img3">
-        </label>
-        <label class="main__set-label">
-            <p class="main__set-text">Картинка контактов 4</p>
-            <input type="file" class="main__set-input" id="cont_img4">
-        </label>
         <button class="main__set-btn" id="photo_btn">Изменить</button>
     </div>
     <h2 class="main__h2">Телефоны</h2>
@@ -102,4 +87,17 @@
         </label>
         <button class="main__set-btn" id="address_btn">Изменить</button>
     </div>
+    <h2 class="main__h2">График работы</h2>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Время работы</p>
+            <input type="text" class="main__set-input" id="work_time" placeholder="График" maxlength="33">
+        </label>
+        <button class="main__set-btn" id="work_btn">Изменить</button>
+    </div>
 </section>
+
+
+
+
+

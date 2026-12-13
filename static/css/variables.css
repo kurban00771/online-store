@@ -92,6 +92,7 @@
     --site-accent-soft: #f9ebe5;
 
     /* Геометрия и переходы витрины */
+    --site-radius-xs: 6px;
     --site-radius-sm: 10px;
     --site-radius-md: 16px;
     --site-radius-pill: 999px;

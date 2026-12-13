@@ -1,0 +1,923 @@
+﻿=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\about.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    {{>header}}
+    <main>
+        {{>about_section}}
+    </main>
+    {{>footer}}
+    <script src="/js/main.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\admin_cat.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    <div class="admin__container">
+        {{>sidebar}}
+        {{>main_cat}}
+    </div>
+    
+    {{>admin_modal_cat}}
+
+    {{!-- <script src="/js/main.js"></script> --}}
+    <script src="/js/adm_cat.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\admin_prod.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    <div class="admin__container">
+        {{>sidebar}}
+        {{>main_prod}}
+    </div>
+
+    {{>admin_modal_prod}}
+    
+    {{!-- <script src="/js/main.js"></script> --}}
+    <script src="/js/adm_prod.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\admin_set.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    <div class="admin__container">
+        {{>sidebar}}
+        {{>main_set}}
+    </div>
+    <script src="/js/adm_set.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\auth.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    <div class="auth">
+        <div class="auth__container">
+            <img src="/img/logo_auth.avif" alt="Логотип" class="auth__logo">
+            <form class="auth__card" id="auth_form">
+                <label for="login" class="auth__name">Логин</label>
+                <input type="text" class="auth__login" id="login" name="login" autocomplete="username">
+                <label for="password" class="auth__cipher">Пароль</label>
+                <input type="password" class="auth__pass" id="password" name="password" autocomplete="current-password">
+                <div class="auth__btns">
+                    <div class="auth__left">
+                        <input type="checkbox" value="yes" id="memento">
+                        <label for="memento">Запомнить меня</label>
+                    </div>
+                    <button type="submit" class="auth__enter" id="btn">Войти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="/js/auth.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\category.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    {{>header}}
+    <main>
+        {{>products_section}}
+    </main>
+    {{>footer}}
+    <script src="/js/main.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\contact.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    {{>header}}  
+    <main>
+        {{>contact_section}}
+    </main>
+    {{>footer}}
+    <script src="/js/main.js"></script>
+</body>
+
+</html>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\index.hbs ===
+<!DOCTYPE html>
+<html lang="ru">
+{{>head}}
+
+<body>
+    {{>header}}
+    <main>
+        {{>main}}
+    </main>
+    {{>footer}}
+    <script src="/js/main.js"></script>
+</body>
+
+</html>
+
+
+
+{{!-- 1280px — Ноутбуки и мелкие десктопы
+1024px — Планшеты горизонтально (Landscape)
+992px — Крупные планшеты / Промежуточный десктоп (вы его пропустили)
+768px — Планшеты вертикально (Portrait)
+576px — Большие смартфоны и фаблеты
+480px — Средние смартфоны
+360px — Компактные смартфоны (базовый минимум) --}}
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\about_section.hbs ===
+<section class="about">
+    <div class="container">
+        <div class="about__head">
+            <h1 class="about__title">О нас</h1>
+        </div>
+
+        <div class="about__stack">
+            <div class="about__card">
+                <div class="about__content">
+                    {{#if aboutData.title_top}}
+                    <h2 class="about__heading">{{aboutData.title_top}}</h2>
+                    {{/if}}
+                    {{#if aboutData.desc}}
+                    <p class="about__text">{{aboutData.desc}}</p>
+                    {{/if}}
+                </div>
+
+                {{#if aboutData.about_img1}}
+                <div class="about__media">
+                    <img
+                        src="/img/about/{{aboutData.about_img1}}"
+                        alt="Интерьер столовой"
+                        class="about__img"
+                        decoding="async"
+                    >
+                </div>
+                {{/if}}
+            </div>
+
+            {{#if aboutData.workTime}}
+            <div class="about__strip">
+                <div class="about__strip-info">
+                    <span class="about__strip-label">Режим работы</span>
+                    <p class="about__strip-time">{{aboutData.workTime}}</p>
+                </div>
+                <a href="/" class="about__cta">Смотреть меню</a>
+            </div>
+            {{/if}}
+
+            <div class="about__card about__card--reverse">
+                <div class="about__content">
+                    {{#if aboutData.about_title}}
+                    <h2 class="about__heading">{{aboutData.about_title}}</h2>
+                    {{/if}}
+                    {{#if aboutData.about_desc}}
+                    <p class="about__text">{{aboutData.about_desc}}</p>
+                    {{/if}}
+                </div>
+
+                {{#if aboutData.about_img2}}
+                <div class="about__media">
+                    <img
+                        src="/img/about/{{aboutData.about_img2}}"
+                        alt="Зал столовой"
+                        class="about__img"
+                        decoding="async"
+                    >
+                </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</section>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\admin_modal_cat.hbs ===
+{{!-- <button id="open-btn">Открыть окно</button> --}}
+<div id="modal-overlay" class="overlay">
+    <div id="cat_modal" class="modal">
+        <button id="close-btn" class="close">&times;</button>
+        <input id="cat_name" type="text" class="modal__input" placeholder="Название">
+        <input id="cat_image" type="file" class="modal__input">
+        <input id="cat_active" type="checkbox" class="modal__input">
+        <button id="cat__edit" class="modal__btn">Изменить</button>
+        <span hidden id="cat_id"></span>
+    </div>
+</div>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\admin_modal_prod.hbs ===
+{{!-- <button id="open-btn">Открыть окно</button> --}}
+<div id="modal-overlay" class="overlay">
+    <div id="prod_modal" class="modal">
+        <button id="close-btn" class="close">&times;</button>
+
+        <input id="prod_name" type="text" class="modal__prod" placeholder="Название">
+
+        <select id="prod_cat" class="modal__prod">
+            <option value="" disabled selected>Выберите категорию</option>
+            {{#each catData}}
+            <option value="{{this.id}}">{{this.title}}</option>
+            {{/each}}
+        </select>
+
+        <input type="text" class="modal__prod" id="prod_price" placeholder="Цена">
+
+
+        <div class="prod__wrapper-bottom">
+
+            <textarea class="modal__prod-text" id="prod_desc" placeholder="Введите описание"></textarea>
+
+            <input id="prod_image" type="file" class="modal__prod-file">
+
+            <input id="prod_active" type="checkbox" class="modal__prod-ch">
+
+            <button id="prod_edit" class="modal__btn">Изменить</button>
+        </div>
+        <span hidden id="prod_id"></span>
+    </div>
+</div>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\admin_topbar.hbs ===
+<div class="admin-topbar">
+    <a href="/" class="admin-topbar__link">← На сайт</a>
+    <form action="/admin/logout" method="POST" class="admin-topbar__form">
+        <button type="submit" class="admin-topbar__logout">Выйти</button>
+    </form>
+</div>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\contact_section.hbs ===
+<section class="contact">
+    <div class="container">
+        <div class="contact__head">
+            <h1 class="contact__title">Контакты</h1>
+        </div>
+
+        <div class="contact__top">
+            <div class="contact__info">
+                <div class="contact__card">
+                    <h2 class="contact__card-title">Адрес и график</h2>
+
+                    <address class="contact__address">
+                        <p class="contact__city">Дербент</p>
+                        {{#if aboutData.address1}}
+                        <p class="contact__street">{{aboutData.address1}}</p>
+                        {{/if}}
+                        {{#if aboutData.address2}}
+                        <p class="contact__street">{{aboutData.address2}}</p>
+                        {{/if}}
+                    </address>
+
+                    {{#if aboutData.workTime}}
+                    <div class="contact__schedule">
+                        <span class="contact__label">Режим работы</span>
+                        <p class="contact__time">{{aboutData.workTime}}</p>
+                    </div>
+                    {{/if}}
+                </div>
+
+                <div class="contact__card">
+                    <h2 class="contact__card-title">Связь с нами</h2>
+
+                    <div class="contact__phones">
+                        {{#each sitePhones}}
+                        <div class="contact__phone-item">
+                            <span class="contact__label">
+                                {{#if @first}}Основной номер{{else}}Дополнительный номер{{/if}}
+                            </span>
+                            <a href="/contact" class="contact__phone-link js-phone" data-t="{{this.telEnc}}"
+                                data-v="{{this.viewEnc}}">Позвонить</a>
+                        </div>
+                        {{/each}}
+                    </div>
+
+                    <div class="contact__social">
+                        <span class="contact__label">Мессенджеры</span>
+                        <div class="contact__social-row">
+                            {{#if aboutData.telegram}}
+                            <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer"
+                                class="contact__social-btn">
+                                <img src="/img/telegram.svg" alt="" class="contact__social-icon" width="18" height="18">
+                                <span>Telegram</span>
+                            </a>
+                            {{/if}}
+                            {{#if aboutData.wts}}
+                            <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer"
+                                class="contact__social-btn">
+                                <img src="/img/wts.svg" alt="" class="contact__social-icon" width="18" height="18">
+                                <span>WhatsApp</span>
+                            </a>
+                            {{/if}}
+                            {{#if aboutData.max}}
+                            <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer"
+                                class="contact__social-btn">
+                                <img src="/img/max.svg" alt="" class="contact__social-icon" width="18" height="18">
+                                <span>Max</span>
+                            </a>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{#if aboutData.img_bg}}
+            <div class="contact__hero">
+                <div class="contact__hero-frame">
+                    <img src="/img/about/{{aboutData.img_bg}}" alt="Столовая" class="contact__hero-img"
+                        decoding="async">
+                </div>
+            </div>
+            {{/if}}
+        </div>
+
+        <div class="contact__map">
+            <h2 class="contact__map-title">Как нас найти</h2>
+
+            <div class="contact__map-box">
+                <div class="contact__map-frame">
+                    <a href="https://yandex.ru/maps/org/116800100071/" target="_blank" rel="noopener noreferrer"
+                        class="contact__map-canvas" aria-label="Открыть Столовую № 1 в Яндекс Картах">
+                        <img src="/img/contact-map.avif"
+                            alt="Схема проезда к Столовой № 1: Дербент, проспект Агасиева, 12" width="1800" height="720"
+                            loading="lazy" decoding="async" class="contact__map-img">
+
+                        <span class="contact__map-pin" aria-hidden="true">
+                            <span class="contact__map-pin-label">Столовая № 1</span>
+                            <svg class="contact__map-pin-icon" width="32" height="40" viewBox="0 0 32 40" fill="none">
+                                <path
+                                    d="M16 0C7.163 0 0 7.163 0 16c0 11 16 24 16 24s16-13 16-24C32 7.163 24.837 0 16 0Z"
+                                    fill="currentColor" />
+                                <circle cx="16" cy="15" r="5.5" fill="var(--site-surface)" />
+                            </svg>
+                        </span>
+
+                        <span class="contact__map-badge" aria-hidden="true">Открыть в Яндекс Картах</span>
+                    </a>
+
+                    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+                        class="contact__map-credit">
+                        © OpenStreetMap contributors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\footer.hbs ===
+<footer class="footer">
+    <div class="footer__body">
+        <div class="container">
+            <div class="footer__grid">
+                <div class="footer__brand">
+                    <a href="/" class="footer__logo-link" aria-label="На главную">
+                        <img src="/img/logo.png" alt="Логотип" class="footer__logo">
+                    </a>
+
+                    <p class="footer__badge">В зале и с собой</p>
+
+                    <nav class="footer__nav" aria-label="Разделы сайта">
+                        <a href="/about" class="footer__nav-link">О нас</a>
+                        <a href="/contact" class="footer__nav-link">Контакты</a>
+                    </nav>
+
+                    <div class="footer__social-row">
+                        {{#if aboutData.telegram}}
+                        <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer"
+                            class="footer__social-btn" aria-label="Telegram">
+                            <img src="/img/telegram.svg" alt="" class="footer__social-icon">
+                        </a>
+                        {{/if}}
+                        {{#if aboutData.wts}}
+                        <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn"
+                            aria-label="WhatsApp">
+                            <img src="/img/wts.svg" alt="" class="footer__social-icon">
+                        </a>
+                        {{/if}}
+                        {{#if aboutData.max}}
+                        <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn"
+                            aria-label="Max">
+                            <img src="/img/max.svg" alt="" class="footer__social-icon">
+                        </a>
+                        {{/if}}
+                    </div>
+                </div>
+
+                {{#if catData}}
+                <nav class="footer__catalog" aria-label="Категории меню">
+                    <p class="footer__heading">Меню</p>
+                    <ul class="footer__catalog-list">
+                        {{#each catData}}
+                        {{#if this.active}}
+                        <li class="footer__catalog-item">
+                            <a href="/category?id={{this.id}}" class="footer__catalog-link">{{this.title}}</a>
+                        </li>
+                        {{/if}}
+                        {{/each}}
+                    </ul>
+                </nav>
+                {{/if}}
+
+                <div class="footer__info">
+                    <p class="footer__heading">Адрес и график</p>
+
+                    <address class="footer__address">
+                        <p class="footer__city">Дербент</p>
+                        {{#if aboutData.address1}}
+                        <p class="footer__street">{{aboutData.address1}}</p>
+                        {{/if}}
+                        {{#if aboutData.address2}}
+                        <p class="footer__street">{{aboutData.address2}}</p>
+                        {{/if}}
+                    </address>
+
+                    {{#if aboutData.workTime}}
+                    <div class="footer__schedule">
+                        <span class="footer__schedule-label">Режим работы</span>
+                        <p class="footer__schedule-time">{{aboutData.workTime}}</p>
+                    </div>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer__copy-bar">
+        <div class="container">
+            <div class="footer__copy-row">
+                <p class="footer__copy-text">
+                    &copy; 2025–{{currentYear}}. Все права защищены.
+                </p>
+                <p class="footer__copy-text">
+                    Сайт создан на
+                    <a href="https://labloop.ru" class="footer__copy-link" target="_blank"
+                        rel="noopener noreferrer">LabLoop.ru</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\head.hbs ===
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if pageTitle}}{{pageTitle}}{{else}}Столовая № 1 в Дербенте{{/if}}</title>
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/css/variables.css">
+    {{#each pageStyles}}
+    <link rel="stylesheet" href="/css/{{this}}">
+    {{/each}}
+</head>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\header.hbs ===
+<header class="header">
+    <div class="container">
+        <div class="header__left">
+            <a href="/" class="header__logo-link" aria-label="На главную">
+                <img src="/img/logo.png" alt="Логотип" class="header__logo">
+            </a>
+            <nav class="header__nav" aria-label="Основная навигация">
+                <a
+                    href="/about"
+                    class="header__link{{#if activeNav.about}} header__link--active{{/if}}"
+                    {{#if activeNav.about}}aria-current="page"{{/if}}
+                >О нас</a>
+                <a
+                    href="/contact"
+                    class="header__link{{#if activeNav.contact}} header__link--active{{/if}}"
+                    {{#if activeNav.contact}}aria-current="page"{{/if}}
+                >Контакты</a>
+            </nav>
+        </div>
+
+        <div class="header__right">
+            {{#if sitePhones.length}}
+            <div class="header__phones">
+                {{#each sitePhones}}
+                <a
+                    href="/contact"
+                    class="header__phone js-phone"
+                    data-t="{{this.telEnc}}"
+                    data-v="{{this.viewEnc}}"
+                    aria-label="Позвонить"
+                >
+                    <img
+                        src="/img/{{#if @first}}ph1.svg{{else}}ph2.svg{{/if}}"
+                        alt=""
+                        class="header__phone-icon"
+                        width="20"
+                        height="20"
+                    >
+                    <span class="header__phone-text js-phone-text">Позвонить</span>
+                </a>
+                {{/each}}
+            </div>
+            {{/if}}
+
+            <nav class="menu" aria-label="Мобильное меню">
+                <button type="button" class="menu__btn" aria-label="Открыть меню">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="menu__list">
+                    <li class="menu__item">
+                        <a
+                            href="/"
+                            class="menu__link{{#if activeNav.home}} menu__link--active{{/if}}"
+                            {{#if activeNav.home}}aria-current="page"{{/if}}
+                        >Главная</a>
+                    </li>
+                    <li class="menu__item">
+                        <a
+                            href="/about"
+                            class="menu__link{{#if activeNav.about}} menu__link--active{{/if}}"
+                            {{#if activeNav.about}}aria-current="page"{{/if}}
+                        >О нас</a>
+                    </li>
+                    <li class="menu__item">
+                        <a
+                            href="/contact"
+                            class="menu__link{{#if activeNav.contact}} menu__link--active{{/if}}"
+                            {{#if activeNav.contact}}aria-current="page"{{/if}}
+                        >Контакты</a>
+                    </li>
+                    {{#if sitePhones.length}}
+                    <li class="menu__item menu__item--phones">
+                        {{#each sitePhones}}
+                        <a
+                            href="/contact"
+                            class="menu__phone js-phone"
+                            data-t="{{this.telEnc}}"
+                            data-v="{{this.viewEnc}}"
+                        >Позвонить</a>
+                        {{/each}}
+                    </li>
+                    {{/if}}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</header>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\main.hbs ===
+<section class="main">
+    <div class="container">
+        <div class="main__head">
+            <h1 class="main__title">Меню</h1>
+
+            {{#if aboutData.tagline}}
+            <p class="main__subtitle">{{aboutData.tagline}}</p>
+            {{/if}}
+        </div>
+
+        <div class="main__grid">
+            {{#each catData}}
+            {{#if this.active}}
+            <article class="main__card">
+                <a href="/category?id={{this.id}}" class="main__card-link">
+                    <div class="main__card-frame">
+                        <img
+                            src="/img/categories/{{this.img}}"
+                            alt=""
+                            class="main__card-img"
+                            decoding="async"
+                        >
+                    </div>
+                    <h2 class="main__card-title">{{this.title}}</h2>
+                </a>
+            </article>
+            {{/if}}
+            {{/each}}
+        </div>
+    </div>
+</section>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\main_cat.hbs ===
+<section class="main__section">
+    {{>admin_topbar}}
+    <h1 class="main__h1">Категории</h1>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Категории</p>
+            <input type="text" class="main__set-input" id="input__cat" placeholder="Категории">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Фото категории</p>
+            <input type="file" class="main__set-input" id="input__cat-photo">
+        </label>
+        <button class="main__set-btn" id="add__cat-btn">Добавить</button>
+    </div>
+    <div class="main__list-top">
+        <div class="w50">ID</div>
+        <div class="w100">Фото</div>
+        <div class="w150">Название</div>
+        <div class="main__active w100">Активный</div>
+    </div>
+    <div class="main__list" id="cat_list">
+    </div>
+</section>
+{{!-- <div class="main__li">
+    <div class="main__id w50">1</div>
+    <div class="main__img-block w100">
+        <img src="/img/categories/pizza.jpg" class="main__img">
+    </div>
+    <div class="main__name w150">Пиццы</div>
+    <div class="main__active w100">Активный</div>
+</div> 
+</div>
+--}}
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\main_prod.hbs ===
+<section class="main__section">
+    {{>admin_topbar}}
+    <h1 class="main__h1">Продукты</h1>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Продукт</p>
+            <input type="text" class="main__set-input" id="input__name" placeholder="Продукт">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Категории</p>
+            <select id="input__cat" class="custom-select">
+                <option value="" disabled selected>Выберите категорию</option>
+                {{#each catData}}
+                <option value="{{this.id}}">{{this.title}}</option>
+                {{/each}}
+            </select>
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Цена</p>
+            <input type="text" class="main__set-input" id="input__price" placeholder="Цена">
+        </label>
+        <div class="main__set-wrapper">
+            <label class="main__set-label">
+                <p class="main__set-text">Описание</p>
+                <textarea class="main__set-desc" id="input__desc" placeholder="Введите текст"></textarea>
+            </label>
+            <label class="main__set-label">
+                <p class="main__set-text">Фото продукта</p>
+                <input type="file" class="main__set-input" id="input__prod-photo">
+            </label>
+            <button class="main__set-btn" id="add__prod-btn">Добавить</button>
+        </div>
+    </div>
+    <div class="main__list-top">
+        <div class="w50">ID</div>
+        <div class="w100">Фото</div>
+        <div class="w150">Категория</div>
+        <div class="w300">Название</div>
+        <div class="w100">Цена</div>
+        <div class="main__active w100">Активный</div>
+    </div>
+    <div class="main__list" id="prod_list">
+    </div>
+</section>
+
+{{!-- <input type="text" class="main__set-input" id="input__desc" placeholder="Описание"> --}}
+
+
+{{!-- <div class="main__li">
+    <div class="main__id w50">1</div>
+    <div class="main__img-block w100">
+        <img src="/img/products/piz1.jpg" class="main__img">
+    </div>
+    <div class="main__cat w150">Пиццы</div>
+    <div class="main__name w300">Маргарита</div>
+    <div class="main__price w100">200 р.</div>
+    <div class="main__active w100">Активный</div>
+</div> --}}
+
+{{!-- <label class="main__set-label">
+    <p class="main__set-text">Категории</p>
+    <select id="input__cat" class="custom-select">
+        <option value="" disabled selected>Выберите категорию</option>
+        {{#each catData}}
+        <option value="{{this.id}}">{{this.title}}</option>
+        {{/each}}
+    </select>
+</label> --}}
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\main_set.hbs ===
+<section class="main__section">
+    {{>admin_topbar}}
+    <h1 class="main__h1">Настройки</h1>
+    <h2 class="main__h2">Социальные ссылки</h2>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Телеграм</p>
+            <input type="text" class="main__set-input" id="telegram" placeholder="Телеграм">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">WhatsApp</p>
+            <input type="text" class="main__set-input" id="wts" placeholder="WhatsApp">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Макс</p>
+            <input type="text" class="main__set-input" id="max" placeholder="Макс">
+        </label>
+        <button class="main__set-btn" id="soc_btn">Изменить</button>
+    </div>
+    <h2 class="main__h2">Страница о нас</h2>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Заголовок</p>
+            <input type="text" class="main__set-input" id="desc_title" placeholder="Заголовок">
+            <p class="main__set-text">Описание</p>
+            <textarea class="main__set-input" id="desc" placeholder="Описание"></textarea>
+            {{!-- <input type="text" class="main__set-input" id="desc" placeholder="Описание"> --}}
+        </label>
+        {{!-- <button class="main__set-btn" id="desc_btn">Изменить</button> --}}
+    </div>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Заголовок блока о нас</p>
+            <input type="text" class="main__set-input" id="about_title" placeholder="Заголовок блока о нас">
+            <p class="main__set-text">Описание блока о нас</p>
+            <textarea class="main__set-input" id="about_desc" placeholder="Описание блока о нас"></textarea>
+        </label>
+        {{!-- <button class="main__set-btn" id="about__block-btn">Изменить</button> --}}
+    </div>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Картинка о нас 1</p>
+            <input type="file" class="main__set-input" id="about_img1">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Картинка о нас 2</p>
+            <input type="file" class="main__set-input" id="about_img2">
+        </label>
+        <button class="main__set-btn" id="about_btn">Изменить</button>
+    </div>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Фото в контактах</p>
+            <input type="file" class="main__set-input" id="img_bg">
+        </label>
+        <button class="main__set-btn" id="photo_btn">Изменить</button>
+    </div>
+    <h2 class="main__h2">Телефоны</h2>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Основной номер (для ссылки)</p>
+            <input type="text" class="main__set-input" id="tel" placeholder="+79990000001">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Основной номер (на сайте)</p>
+            <input type="text" class="main__set-input" id="view" placeholder="+7 (999) 000-00-01">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Дополнительный номер (для ссылки)</p>
+            <input type="text" class="main__set-input" id="tel2" placeholder="+79990000002">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Дополнительный номер (на сайте)</p>
+            <input type="text" class="main__set-input" id="view2" placeholder="+7 (999) 000-00-02">
+        </label>
+        <button class="main__set-btn" id="tel_btn">Изменить</button>
+    </div>
+    <h2 class="main__h2">Адрес</h2>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Основной адрес</p>
+            <input type="text" class="main__set-input" id="address1" placeholder="Адрес">
+        </label>
+        <label class="main__set-label">
+            <p class="main__set-text">Дополнительный адрес (необязательно)</p>
+            <input type="text" class="main__set-input" id="address2" placeholder="Если есть второй филиал">
+        </label>
+        <button class="main__set-btn" id="address_btn">Изменить</button>
+    </div>
+    <h2 class="main__h2">График работы</h2>
+    <div class="main__set-block">
+        <label class="main__set-label">
+            <p class="main__set-text">Время работы</p>
+            <input type="text" class="main__set-input" id="work_time" placeholder="График" maxlength="33">
+        </label>
+        <button class="main__set-btn" id="work_btn">Изменить</button>
+    </div>
+</section>
+
+
+
+
+
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\products_section.hbs ===
+<section class="catalog">
+    <div class="container">
+        {{#if activeCats.length}}
+        <nav class="catalog__nav" aria-label="Категории меню">
+            <ul class="catalog__nav-list">
+                {{#each activeCats}}
+                <li class="catalog__nav-item">
+                    <a
+                        href="/category?id={{this.id}}"
+                        class="catalog__nav-link{{#if this.isCurrent}} catalog__nav-link--active{{/if}}"
+                        {{#if this.isCurrent}}aria-current="page"{{/if}}
+                    >
+                        {{this.title}}
+                    </a>
+                </li>
+                {{/each}}
+            </ul>
+        </nav>
+
+        <div class="catalog__picker">
+            <select
+                id="catalog-select"
+                class="catalog__select"
+                aria-label="Категория меню"
+                onchange="if (this.value) window.location.href = this.value"
+            >
+                {{#unless currentCat}}
+                <option value="" disabled selected>Выберите категорию</option>
+                {{/unless}}
+                {{#each activeCats}}
+                <option value="/category?id={{this.id}}"{{#if this.isCurrent}} selected{{/if}}>
+                    {{this.title}}
+                </option>
+                {{/each}}
+            </select>
+        </div>
+        {{/if}}
+
+        <div class="catalog__head">
+            <a href="/" class="catalog__back">← Все категории</a>
+            {{#if currentCat}}
+            <h1 class="catalog__heading">{{currentCat.title}}</h1>
+            {{else}}
+            <h1 class="catalog__heading">Категория не найдена</h1>
+            {{/if}}
+        </div>
+
+        {{#if categoryProducts.length}}
+        <div class="catalog__grid">
+            {{#each categoryProducts}}
+            <article class="catalog__card" id="product-{{this.id}}">
+                <div class="catalog__media">
+                    {{#if this.img}}
+                    <img
+                        src="/img/products/{{this.img}}"
+                        alt="{{this.title}}"
+                        class="catalog__img"
+                        decoding="async"
+                    >
+                    {{/if}}
+                </div>
+
+                <div class="catalog__body">
+                    <h2 class="catalog__title">{{this.title}}</h2>
+
+                    {{#if this.desc}}
+                    <p class="catalog__desc">{{this.desc}}</p>
+                    {{/if}}
+
+                    {{#if this.price}}
+                    <div class="catalog__bottom">
+                        <p class="catalog__price">{{this.price}}&nbsp;₽</p>
+                    </div>
+                    {{/if}}
+                </div>
+            </article>
+            {{/each}}
+        </div>
+        {{else}}
+        <div class="catalog__empty">
+            <p class="catalog__empty-title">
+                {{#if currentCat}}
+                В этой категории пока нет блюд
+                {{else}}
+                Такого раздела меню нет
+                {{/if}}
+            </p>
+            <p class="catalog__empty-text">
+                Выберите другую категорию выше или вернитесь на главную страницу меню.
+            </p>
+            <a href="/" class="catalog__empty-link">Перейти ко всему меню</a>
+        </div>
+        {{/if}}
+    </div>
+</section>
+=== C:\Users\local\Desktop\surha web\Практика\27online_shop_HBS\views\partials\sidebar.hbs ===
+<aside class="sidebar">
+    <a href="/admin/categories" class="sidebar__link {{#if activeNav.cat}}is-active{{/if}}" {{#if
+        activeNav.cat}}aria-current="page" {{/if}}>
+        Категории
+    </a>
+    <a href="/admin/products" class="sidebar__link {{#if activeNav.prod}}is-active{{/if}}" {{#if
+        activeNav.prod}}aria-current="page" {{/if}}>
+        Продукты
+    </a>
+    <a href="/admin/settings" class="sidebar__link {{#if activeNav.set}}is-active{{/if}}" {{#if
+        activeNav.set}}aria-current="page" {{/if}}>
+        Настройки
+    </a>
+</aside>

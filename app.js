@@ -119,14 +119,9 @@ function requireAuth(req, res, next) {
 }
 
 // 8. МАРШРУТЫ (РОУТЫ)
-app.post('/edit_cont_phot', requireAuth, uploadAbout.fields([
-    { name: 'photMain', maxCount: 1 },
-    { name: 'phot1', maxCount: 1 },
-    { name: 'phot2', maxCount: 1 },
-    { name: 'phot3', maxCount: 1 },
-    { name: 'phot4', maxCount: 1 }
-]), editContPhot);
+app.post('/edit_cont_phot', requireAuth, uploadAbout.single('photMain'), editContPhot);
 app.post('/edit_addr', requireAuth, editAddr);
+app.post('/edit_work_time', requireAuth, editWorkTime);
 app.post('/edit_about', requireAuth, uploadAbout.fields([
     { name: 'photo1', maxCount: 1 },
     { name: 'photo2', maxCount: 1 }
@@ -144,9 +139,11 @@ app.get('/get_cat', requireAuth, getCat);
 app.post('/check_auth', checkAuth);
 
 app.get('/admin/auth', auth);
+app.post('/admin/logout', adminLogout);
 app.use('/admin', requireAuth);
 app.get('/admin', (req, res) => res.redirect('/admin/categories'));
 app.get('/admin/settings', adminSet);
+
 app.get('/admin/products', adminProd);
 app.get('/admin/categories', adminCat);
 
@@ -189,7 +186,7 @@ function saveJsonAtomic(filePath, data) {
         if (fs.existsSync(tmpPath)) {
             try {
                 fs.unlinkSync(tmpPath);
-            } catch (_) {}
+            } catch (_) { }
         }
         throw err;
     }
@@ -262,45 +259,53 @@ function makeUpload(dir) {
 }
 
 function editContPhot(req, res, next) {
-    const photMain = req.files?.photMain?.[0]?.filename || null;
-    const phot1 = req.files?.phot1?.[0]?.filename || null;
-    const phot2 = req.files?.phot2?.[0]?.filename || null;
-    const phot3 = req.files?.phot3?.[0]?.filename || null;
-    const phot4 = req.files?.phot4?.[0]?.filename || null;
+    if (!req.file) {
+        return res.status(400).json({ error: 'Выберите фото' });
+    }
 
-    const oldImg1 = aboutData.img_bg;
-    const oldImg2 = aboutData.cont_img1;
-    const oldImg3 = aboutData.cont_img2;
-    const oldImg4 = aboutData.cont_img3;
-    const oldImg5 = aboutData.cont_img4;
-
-    const nextAboutData = { ...aboutData };
-    if (photMain) nextAboutData.img_bg = photMain;
-    if (phot1) nextAboutData.cont_img1 = phot1;
-    if (phot2) nextAboutData.cont_img2 = phot2;
-    if (phot3) nextAboutData.cont_img3 = phot3;
-    if (phot4) nextAboutData.cont_img4 = phot4;
+    const photMain = req.file.filename;
+    const oldImg = aboutData.img_bg;
+    const nextAboutData = { ...aboutData, img_bg: photMain };
 
     try {
         saveJsonAtomic(aboutPath, nextAboutData);
     } catch (err) {
-        removeFile(req.files?.photMain?.[0]?.path);
-        removeFile(req.files?.phot1?.[0]?.path);
-        removeFile(req.files?.phot2?.[0]?.path);
-        removeFile(req.files?.phot3?.[0]?.path);
-        removeFile(req.files?.phot4?.[0]?.path);
+        removeFile(req.file.path);
         return next(err);
     }
 
     Object.assign(aboutData, nextAboutData);
 
-    if (photMain && oldImg1) removeFile(path.join(aboutDir, oldImg1));
-    if (phot1 && oldImg2) removeFile(path.join(aboutDir, oldImg2));
-    if (phot2 && oldImg3) removeFile(path.join(aboutDir, oldImg3));
-    if (phot3 && oldImg4) removeFile(path.join(aboutDir, oldImg4));
-    if (phot4 && oldImg5) removeFile(path.join(aboutDir, oldImg5));
+    if (oldImg) removeFile(path.join(aboutDir, oldImg));
 
-    res.json({ message: 'Фотографии успешно загружены' });
+    res.json({ message: 'Фото успешно загружено' });
+}
+
+const MAX_WORK_TIME_LEN = 33;
+
+function editWorkTime(req, res) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+
+    if (typeof body.workTime !== 'string') {
+        return res.status(400).json({ error: 'Некорректные данные' });
+    }
+
+    const workTime = body.workTime.trim();
+
+    if (!workTime) {
+        return res.status(400).json({ error: 'Введите график работы' });
+    }
+
+    if (workTime.length > MAX_WORK_TIME_LEN) {
+        return res.status(400).json({ error: `График не должен превышать ${MAX_WORK_TIME_LEN} символа` });
+    }
+
+    const nextAboutData = { ...aboutData, workTime };
+
+    saveJsonAtomic(aboutPath, nextAboutData);
+    Object.assign(aboutData, nextAboutData);
+
+    res.json({ message: 'График работы изменён' });
 }
 
 function editAddr(req, res) {
@@ -654,20 +659,52 @@ async function checkAuth(req, res) {
     }
 }
 
+function adminLogout(req, res) {
+    if (!req.session) {
+        return res.redirect('/admin/auth');
+    }
+
+    req.session.destroy(err => {
+        if (err) console.error(err);
+        res.clearCookie('connect.sid', {
+            path: '/',
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: isProd
+        });
+        res.redirect('/admin/auth');
+    });
+}
+
 function adminSet(req, res) {
-    res.render('admin_set.hbs', { pageTitle: 'Админка — Настройки' });
+    res.render('admin_set.hbs', {
+        pageTitle: 'Админка — Настройки',
+        pageStyles: ['admin.css']
+    });
 }
 
 function adminProd(req, res) {
-    res.render('admin_prod.hbs', { aboutData, catData, prodData, pageTitle: 'Админка — Товары' });
+    res.render('admin_prod.hbs', {
+        aboutData,
+        catData,
+        prodData,
+        pageTitle: 'Админка — Товары',
+        pageStyles: ['admin.css']
+    });
 }
 
 function adminCat(req, res) {
-    res.render('admin_cat.hbs', { pageTitle: 'Админка — Категории' });
+    res.render('admin_cat.hbs', {
+        pageTitle: 'Админка — Категории',
+        pageStyles: ['admin.css']
+    });
 }
 
 function auth(req, res) {
-    res.render('auth.hbs', { pageTitle: 'Вход в админ-панель' });
+    res.render('auth.hbs', {
+        pageTitle: 'Вход в админ-панель',
+        pageStyles: ['auth.css']
+    });
 }
 
 function category(req, res) {
@@ -696,7 +733,8 @@ function category(req, res) {
         activeCats,
         currentCat,
         categoryProducts,
-        pageTitle: currentCat ? `${currentCat.title} — Столовая №1` : 'Категория не найдена — Столовая №1'
+        pageTitle: currentCat ? `${currentCat.title} — Столовая № 1` : 'Категория не найдена — Столовая № 1',
+        pageStyles: ['header.css', 'footer.css', 'products.css']
     });
 
     // res.render('category.hbs', { aboutData, catData, prodData });
@@ -709,16 +747,29 @@ function contact(req, res) {
         catData,
         prodData,
         hasSocials,
-        pageTitle: 'Контакты — Столовая №1'
+        pageTitle: 'Контакты — Столовая № 1',
+        pageStyles: ['header.css', 'footer.css', 'contact.css']
     });
 }
 
 function about(req, res) {
-    res.render('about.hbs', { aboutData, catData, prodData, pageTitle: 'О нас — Столовая №1' });
+    res.render('about.hbs', {
+        aboutData,
+        catData,
+        prodData,
+        pageTitle: 'О нас — Столовая № 1',
+        pageStyles: ['header.css', 'footer.css', 'about.css']
+    });
 }
 
 function index(req, res) {
-    res.render('index.hbs', { aboutData, catData, prodData, pageTitle: 'Столовая №1 в Дербенте' });
+    res.render('index.hbs', {
+        aboutData,
+        catData,
+        prodData,
+        pageTitle: 'Столовая № 1 в Дербенте',
+        pageStyles: ['header.css', 'footer.css', 'main.css']
+    });
 }
 
 const PORT = Number(process.env.PORT) || 3000;

@@ -1,13 +1,14 @@
+const authForm = document.querySelector('#auth_form');
 const inpLogin = document.querySelector('#login');
 const inpPass = document.querySelector('#password');
 const inpMemento = document.querySelector('#memento');
 const btn = document.querySelector('#btn');
 
-inpLogin.value = localStorage.getItem('login') || '';
+authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-btn.addEventListener('click', async () => {
     const login = inpLogin.value.trim();
-    const pass = inpPass.value.trim();
+    const pass = inpPass.value;
     const remember = inpMemento.checked;
 
     if (login === '' || pass === '') {
@@ -15,17 +16,25 @@ btn.addEventListener('click', async () => {
         return;
     }
 
-    const response = await fetch('/check_auth', {
-        method: 'post',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login, pass, remember })
-    });
+    btn.disabled = true;
 
-    const answer = await response.text();
-    if (answer !== 'Успешно') {
-        alert(answer);
-        return;
+    try {
+        const response = await fetch('/check_auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login, pass, remember })
+        });
+
+        const answer = await response.text();
+        if (!response.ok || answer !== 'Успешно') {
+            alert(answer || 'Ошибка входа');
+            return;
+        }
+
+        window.location.href = '/admin/categories';
+    } catch (err) {
+        alert('Не удалось связаться с сервером');
+    } finally {
+        btn.disabled = false;
     }
-
-    window.location.href = '/admin/categories';
 });

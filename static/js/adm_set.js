@@ -14,13 +14,11 @@
     const viewInp2 = document.querySelector('#view2');
     const addr1 = document.querySelector('#address1');
     const addr2 = document.querySelector('#address2');
+    const workTime = document.querySelector('#work_time');
     const phoCon = document.querySelector('#img_bg');
-    const photoCon1 = document.querySelector('#cont_img1');
-    const photoCon2 = document.querySelector('#cont_img2');
-    const photoCon3 = document.querySelector('#cont_img3');
-    const photoCon4 = document.querySelector('#cont_img4');
     const photoBtn = document.querySelector('#photo_btn')
     const addrBtn = document.querySelector('#address_btn');
+    const workBtn = document.querySelector('#work_btn');
     const telBtn = document.querySelector('#tel_btn');
     const socBtn = document.querySelector('#soc_btn');
     const aboutBtn = document.querySelector('#about_btn');
@@ -28,6 +26,7 @@
 
     // console.log(setData);
 
+    renderWorkTime();
     renderAddress();
     renderPhones();
     renderAbout();
@@ -35,44 +34,32 @@
 
     photoBtn.addEventListener('click', editContPhot);
     addrBtn.addEventListener('click', editAddress);
+    workBtn.addEventListener('click', editWorkTime);
     telBtn.addEventListener('click', editPhones);
     aboutBtn.addEventListener('click', editDesc);
     socBtn.addEventListener('click', editSoc);
 
     async function editContPhot() {
-
-
         const photMain = phoCon.files[0];
-        const phot1 = photoCon1.files[0];
-        const phot2 = photoCon2.files[0];
-        const phot3 = photoCon3.files[0];
-        const phot4 = photoCon4.files[0];
 
-        let url = "/edit_cont_phot";
-        const formData = new FormData();
-
-        if (photMain) formData.append('photMain', photMain);
-        if (phot1) formData.append('phot1', phot1);
-        if (phot2) formData.append('phot2', phot2);
-        if (phot3) formData.append('phot3', phot3);
-        if (phot4) formData.append('phot4', phot4);
-
-        if (!photMain && !phot1 && !phot2 && !phot3 && !phot4) {
-            return alert('Выберите хотя бы один файл для замены');
+        if (!photMain) {
+            return alert('Выберите файл для замены');
         }
 
+        const formData = new FormData();
+        formData.append('photMain', photMain);
 
-        const res = await fetch(url, {
+        const res = await fetch('/edit_cont_phot', {
             method: 'POST',
-            // headers: { 'Content-Type': 'application/json' },
-            body: formData,
-            // body: JSON.stringify({ photMain, phot1, phot2, phot3, phot4 })
+            body: formData
         });
+
         if (!res.ok) {
             const err = await res.json();
-            return alert(err.error)
+            return alert(err.error);
         }
-        alert('Фото контактов сохранена');
+
+        alert('Фото контактов сохранено');
         window.location.reload();
     }
 
@@ -80,17 +67,30 @@
         addr1.value = setData.address1;
         addr2.value = setData.address2;
     }
-    async function editAddress() {
-        const addr1 = address1.value;
-        const addr2 = address2.value;
-        let url = "/edit_addr";
-        const formData = new FormData();
-        formData.append('addr1', addr1);
-        formData.append('addr2', addr2);
-        const res = await fetch(url, {
+
+    function renderWorkTime() {
+        workTime.value = setData.workTime || '';
+    }
+
+    async function editWorkTime() {
+        const value = workTime.value;
+        const res = await fetch('/edit_work_time', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ addr1, addr2 })
+            body: JSON.stringify({ workTime: value })
+        });
+        const data = await res.json();
+        alert(data.message || data.error);
+        if (res.ok) window.location.reload();
+    }
+
+    async function editAddress() {
+        const val1 = addr1.value;
+        const val2 = addr2.value;
+        const res = await fetch('/edit_addr', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ addr1: val1, addr2: val2 })
         });
         const data = await res.json();
         alert(data.message || data.error);
@@ -153,25 +153,18 @@
         aboutTitle.value = setData.about_title;
         aboutDesc.value = setData.about_desc;
     }
-    async function editSoc() {
+async function editSoc() {
         const tg = tgInp.value;
         const wts = wtsInp.value;
         const max = maxInp.value;
-        let url = "/edit_set";
-        const formData = new FormData();
-        formData.append('tg', tg);
-        formData.append('wts', wts);
-        formData.append('max', max);
-        const res = await fetch(url, {
+        const res = await fetch('/edit_set', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            // body: formData
             body: JSON.stringify({ tg, wts, max })
         });
-        // alert(res.json());
         const data = await res.json();
         alert(data.message || data.error);
-        window.location.reload();
+        if (res.ok) window.location.reload();
     }
     function renderSoc() {
         tgInp.value = setData.telegram;

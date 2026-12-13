@@ -40,6 +40,7 @@
 
 .auth__name,
 .auth__cipher {
+    display: block;
     margin-bottom: 6px;
     font-size: 13px;
     font-weight: 500;
@@ -115,6 +116,7 @@
     justify-content: center;
     height: var(--admin-control-h);
     padding: 0 24px;
+    border: none;
     border-radius: var(--admin-radius-sm);
     background: var(--admin-accent);
     color: var(--color-white);
@@ -123,6 +125,7 @@
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
+    outline: none;
     transition: background-color var(--admin-transition);
 
     @media (hover: hover) {
@@ -133,6 +136,16 @@
 
     &:active {
         background: var(--admin-accent-active);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 }
 
