@@ -127,6 +127,8 @@ app.post('/edit_about', requireAuth, uploadAbout.fields([
     { name: 'photo2', maxCount: 1 }
 ]), editAbout);
 app.post('/edit_prod', requireAuth, uploadProd.single('photo'), editProd);
+app.post('/delete_prod', requireAuth, deleteProd);
+app.post('/delete_cat', requireAuth, deleteCat);
 app.post('/add_prod', requireAuth, uploadProd.single('photo'), addProd);
 app.post('/edit_cat', requireAuth, uploadCat.single('photo'), editCat);
 app.post('/add_cat', requireAuth, uploadCat.single('photo'), addCat);
@@ -465,6 +467,77 @@ function addProd(req, res, next) {
         path: req.file.path,
         size: req.file.size
     });
+}
+
+function deleteProd(req, res, next) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const id = Number(body.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Некорректный ID товара' });
+    }
+
+    const idx = prodData.findIndex(el => Number(el.id) === id);
+    if (idx === -1) {
+        return res.status(404).json({ error: 'Товар не найден' });
+    }
+
+    const nextProdData = prodData.filter((_, i) => i !== idx);
+
+    try {
+        saveJsonAtomic(prodPath, nextProdData);
+    } catch (err) {
+        return next(err);
+    }
+
+    const [removedProd] = prodData.splice(idx, 1);
+    const oldImg = removedProd.img;
+    const isImgUsed = oldImg && prodData.some(el => el.img === oldImg);
+
+    if (oldImg && !isImgUsed) {
+        removeFile(path.join(prodDir, path.basename(oldImg)));
+    }
+
+    res.json({ message: 'Товар удалён' });
+}
+
+function deleteCat(req, res, next) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const id = Number(body.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Некорректный ID категории' });
+    }
+
+    const idx = catData.findIndex(el => Number(el.id) === id);
+    if (idx === -1) {
+        return res.status(404).json({ error: 'Категория не найдена' });
+    }
+
+    const linkedCount = prodData.filter(el => Number(el.categorie) === id).length;
+    if (linkedCount > 0) {
+        return res.status(400).json({
+            error: `Нельзя удалить категорию: в ней есть блюда (${linkedCount} шт.). Сначала удалите их или перенесите в другую категорию.`
+        });
+    }
+
+    const nextCatData = catData.filter((_, i) => i !== idx);
+
+    try {
+        saveJsonAtomic(catPath, nextCatData);
+    } catch (err) {
+        return next(err);
+    }
+
+    const [removedCat] = catData.splice(idx, 1);
+    const oldImg = removedCat.img;
+    const isImgUsed = oldImg && catData.some(el => el.img === oldImg);
+
+    if (oldImg && !isImgUsed) {
+        removeFile(path.join(catDir, path.basename(oldImg)));
+    }
+
+    res.json({ message: 'Категория удалена' });
 }
 
 function editCat(req, res, next) {

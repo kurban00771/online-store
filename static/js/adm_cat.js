@@ -3,49 +3,23 @@
     const nameInput = document.querySelector('#input__cat');
     const photoInput = document.querySelector('#input__cat-photo');
     const sendBtn = document.querySelector('#add__cat-btn');
-    const catList = document.querySelector('.main__list');
-    const priceInput = document.querySelector('#input__price');
-    const desc = document.querySelector('#input__desc');
-    const cat = document.querySelector('#input__cat');
-
     const closeBtn = document.querySelector('#close-btn');
     const overlay = document.querySelector('#modal-overlay');
-    const modal = overlay.querySelector('#cat_modal');
+    const deleteBtn = overlay.querySelector('#cat_delete');
     const catName = overlay.querySelector('#cat_name');
     const catImage = overlay.querySelector('#cat_image');
     const catActive = overlay.querySelector('#cat_active');
     const editBtn = overlay.querySelector('#cat__edit');
     const spanId = overlay.querySelector('#cat_id');
 
+    let currentCatTitle = '';
+
     renderCat();
 
-    catList.addEventListener('click', showModalCat);
+    catListEl.addEventListener('click', showModalCat);
     sendBtn.addEventListener('click', addCat);
     editBtn.addEventListener('click', editCat);
-
-
-    async function showModalCat(e) {
-        const block = e.target.closest('.main__li');
-        if (block) {
-            let url = "/get_cat";
-            let response = await fetch(url);
-            let catList = await response.json();
-            const cat = catList.find(el => el.id == block.id);
-
-            spanId.textContent = cat.id;
-            catName.value = cat.title;
-            if (cat.active) catActive.checked = true;
-            else catActive.checked = false;
-            catImage.value = ''; 
-            overlay.classList.add('is-open');
-        }
-    }
-
-    function closeModal() {
-        if (overlay) overlay.classList.remove('is-open');
-        if (catImage) catImage.value = ''; 
-    }
-
+    deleteBtn.addEventListener('click', deleteCat);
 
     if (closeBtn) {
         closeBtn.addEventListener('click', closeModal);
@@ -65,82 +39,120 @@
         }
     });
 
-    async function editCat() {
-        const name = catName.value;
-        const photo = catImage.files[0];
-        const active = catActive.checked;
-        const id = spanId.textContent;
+    async function showModalCat(e) {
+        const block = e.target.closest('.main__li');
+        if (!block) return;
 
-        let url = "/edit_cat";
-        const formData = new FormData();
-        if (photo) formData.append('photo', photo);
+        const response = await fetch('/get_cat');
+        const list = await response.json();
+        const cat = list.find(el => el.id == block.id);
+        if (!cat) return;
 
-        formData.append('name', name);
-        formData.append('active', active);
-        formData.append('id', id);
-
-        // const res = await fetch(url, {
-        //     method: 'POST',
-        //     body: formData
-        // });
-
-        const res = await fetch(url, { method: 'POST', body: formData });
-
-        if (!res.ok) {
-            const err = await res.json();
-            return alert(err.error)
-        }
-
-        alert('Категория изменена');
-        window.location.reload();
+        currentCatTitle = cat.title;
+        spanId.textContent = cat.id;
+        catName.value = cat.title;
+        catActive.checked = Boolean(cat.active);
+        catImage.value = '';
+        overlay.classList.add('is-open');
     }
 
+    function closeModal() {
+        currentCatTitle = '';
+        if (overlay) overlay.classList.remove('is-open');
+        if (catImage) catImage.value = '';
+    }
 
     async function addCat() {
         const name = nameInput.value;
         const photo = photoInput.files[0];
 
         if (!photo) {
-            return alert('Выберите фото')
+            return alert('Выберите фото');
         }
 
-        let url = "/add_cat";
         const formData = new FormData();
         formData.append('photo', photo);
         formData.append('name', name);
 
-        const res = await fetch(url, {
+        const res = await fetch('/add_cat', {
             method: 'POST',
             body: formData
         });
 
         if (!res.ok) {
-            const err = await res.json();
-            return alert(err.error)
+            const err = await res.json().catch(() => ({}));
+            return alert(err.error || 'Не удалось добавить категорию');
         }
 
         window.location.reload();
     }
 
-    async function renderCat() {
-        let url = "/get_cat";
-        let response = await fetch(url);
-        let catList = await response.json();
-        for (let el of catList) {
-            let active = el.active;
-            // if (el.active == 'false') active = false;
-            catListEl.innerHTML += `
-            <div class="main__li" id="${el.id}">
-            <div class="main__id w50">${el.id}</div>
-            <div class="main__img-block w100">
-                <img src="/img/categories/${el.img}" class="main__img">
-            </div>
-            <div class="main__name w150">${el.title}</div>
-            <div class="main__active w100">${active ? 'Активный' : 'Не активный'}</div>
-        </div>
-        `
+    async function editCat() {
+        const name = catName.value;
+        const photo = catImage.files[0];
+        const active = catActive.checked;
+        const id = spanId.textContent;
+
+        const formData = new FormData();
+        if (photo) formData.append('photo', photo);
+        formData.append('name', name);
+        formData.append('active', active);
+        formData.append('id', id);
+
+        const res = await fetch('/edit_cat', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return alert(err.error || 'Не удалось изменить категорию');
         }
+
+        alert('Категория изменена');
+        window.location.reload();
     }
 
-})()
+    async function deleteCat() {
+        const id = spanId.textContent.trim();
+        if (!id) return;
 
+        const ok = confirm(`Удалить категорию «${currentCatTitle || id}»? Это действие нельзя отменить.`);
+        if (!ok) return;
+
+        const res = await fetch('/delete_cat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            return alert(data.error || 'Не удалось удалить категорию');
+        }
+
+        alert(data.message || 'Категория удалена');
+        window.location.reload();
+    }
+
+    async function renderCat() {
+        const response = await fetch('/get_cat');
+        const list = await response.json();
+        let html = '';
+
+        for (const el of list) {
+            html += `
+            <div class="main__li" id="${el.id}">
+                <div class="main__id w50">${el.id}</div>
+                <div class="main__img-block w100">
+                    <img src="/img/categories/${el.img}" class="main__img">
+                </div>
+                <div class="main__name w150">${el.title}</div>
+                <div class="main__active w100">${el.active ? 'Активный' : 'Не активный'}</div>
+            </div>
+            `;
+        }
+
+        catListEl.innerHTML = html;
+    }
+})();

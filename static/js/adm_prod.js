@@ -9,6 +9,7 @@
     const addCatSelect = document.querySelector('#input__cat');
     const closeBtn = document.querySelector('#close-btn');
     const overlay = document.querySelector('#modal-overlay');
+    const deleteBtn = overlay.querySelector('#prod_delete');
     const prodName = overlay.querySelector('#prod_name');
     const prodPrice = overlay.querySelector('#prod_price');
     const prodDesc = overlay.querySelector('#prod_desc');
@@ -16,6 +17,10 @@
     const prodActive = overlay.querySelector('#prod_active');
     const editBtn = overlay.querySelector('#prod_edit');
     const spanId = overlay.querySelector('#prod_id');
+
+    let currentProdTitle = '';
+
+    deleteBtn.addEventListener('click', deleteProd);
 
     renderProd();
 
@@ -39,26 +44,52 @@
         }
     });
 
+    async function deleteProd() {
+        const id = spanId.textContent.trim();
+        if (!id) return;
+
+        const ok = confirm(`Удалить блюдо «${currentProdTitle || id}»? Это действие нельзя отменить.`);
+        if (!ok) return;
+
+        const res = await fetch('/delete_prod', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            return alert(data.error || 'Не удалось удалить товар');
+        }
+
+        alert(data.message || 'Товар удалён');
+        window.location.reload();
+    }
+
     async function showModalProd(e) {
         const block = e.target.closest('.main__li');
-        if (block) {
-            let url = '/get_prod';
-            const response = await fetch('/get_prod');
-            const prodList = await response.json();
-            const prod = prodList.find(el => el.id == block.id);
-            spanId.textContent = prod.id;
-            prodName.value = prod.title;
-            prodPrice.value = prod.price;
-            prodDesc.value = prod.desc;
-            prodCat.value = prod.categorie;
-            prodActive.checked = Boolean(prod.active);
-            prodImage.value = ''; 
-            overlay.classList.add('is-open');
-        }
+        if (!block) return;
+
+        const response = await fetch('/get_prod');
+        const prodList = await response.json();
+        const prod = prodList.find(el => el.id == block.id);
+        if (!prod) return;
+
+        currentProdTitle = prod.title;
+        spanId.textContent = prod.id;
+        prodName.value = prod.title;
+        prodPrice.value = prod.price;
+        prodDesc.value = prod.desc;
+        prodCat.value = prod.categorie;
+        prodActive.checked = Boolean(prod.active);
+        prodImage.value = '';
+        overlay.classList.add('is-open');
     }
+
     function closeModal() {
+        currentProdTitle = '';
         if (overlay) overlay.classList.remove('is-open');
-        if (prodImage) prodImage.value = ''; 
+        if (prodImage) prodImage.value = '';
     }
 
     async function editProd() {

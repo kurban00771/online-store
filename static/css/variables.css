@@ -121,6 +121,11 @@
     --admin-accent-active: #0c8a55;
     --admin-accent-ring: #11b4702e;
 
+    --admin-danger: #c93b2b;
+    --admin-danger-active: #962519;
+    --admin-danger-bg: #fdf2f0;
+    --admin-danger-border: #efc7c2;
+
     --admin-control-h: 42px;
     --admin-radius-sm: 6px;
     --admin-radius-md: 10px;
