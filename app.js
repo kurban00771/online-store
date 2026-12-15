@@ -102,14 +102,42 @@ app.use((req, res, next) => {
     res.locals.sitePhones = (Array.isArray(aboutData.phones) ? aboutData.phones : [])
         .filter(item => item && item.tel)
         .map(item => ({
-            telEnc: encodePhonePart(item.tel),
-            viewEnc: encodePhonePart(item.view || item.tel),
+            code: obfuscateValue(JSON.stringify([item.tel, item.view || item.tel])),
         }));
+
+    const tgUrl = normalizeSocialUrl(aboutData.telegram);
+    const wtsUrl = normalizeSocialUrl(aboutData.wts);
+    const maxUrl = normalizeSocialUrl(aboutData.max);
+
+    res.locals.siteSocials = {
+        telegram: tgUrl ? obfuscateValue(tgUrl) : '',
+        wts: wtsUrl ? obfuscateValue(wtsUrl) : '',
+        max: maxUrl ? obfuscateValue(maxUrl) : '',
+    };
     next();
 });
 
-function encodePhonePart(str) {
-    return Buffer.from(String(str || ''), 'utf8').toString('base64');
+function normalizeSocialUrl(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return '';
+    if (/^https?:\/\//i.test(val)) return val;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(val)) return `https://${val}`;
+    return '';
+}
+
+function obfuscateValue(str) {
+    const bytes = Buffer.from(String(str || ''), 'utf8');
+    if (!bytes.length) return '';
+
+    const key = (Math.floor(Math.random() * 255) + 1) & 0xff;
+    const out = Buffer.alloc(bytes.length + 1);
+    out[0] = key;
+
+    for (let i = 0; i < bytes.length; i++) {
+        out[i + 1] = bytes[i] ^ ((key + i * 7) & 0xff);
+    }
+
+    return out.toString('hex');
 }
 
 function requireAuth(req, res, next) {
@@ -814,12 +842,10 @@ function category(req, res) {
 }
 
 function contact(req, res) {
-    const hasSocials = Boolean(aboutData.telegram || aboutData.wts || aboutData.max);
     res.render('contact.hbs', {
         aboutData,
         catData,
         prodData,
-        hasSocials,
         pageTitle: 'Контакты — Столовая № 1',
         pageStyles: ['header.css', 'footer.css', 'contact.css']
     });

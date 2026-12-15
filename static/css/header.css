@@ -81,6 +81,8 @@
 }
 
 .header__phone {
+    min-width: 186px;
+    font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -139,6 +141,7 @@
     }
 
     .header__phone {
+        min-width: 172px;
         padding: 7px 12px;
         font-size: 14px;
     }
@@ -162,6 +165,7 @@
     }
 
     .header__phone {
+        min-width: 0;
         width: 40px;
         height: 40px;
         padding: 0;

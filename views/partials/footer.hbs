@@ -15,21 +15,18 @@
                     </nav>
 
                     <div class="footer__social-row">
-                        {{#if aboutData.telegram}}
-                        <a href="{{aboutData.telegram}}" target="_blank" rel="noopener noreferrer"
-                            class="footer__social-btn" aria-label="Telegram">
+                        {{#if siteSocials.telegram}}
+                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.telegram}}" aria-label="Telegram">
                             <img src="/img/telegram.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
-                        {{#if aboutData.wts}}
-                        <a href="{{aboutData.wts}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn"
-                            aria-label="WhatsApp">
+                        {{#if siteSocials.wts}}
+                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.wts}}" aria-label="WhatsApp">
                             <img src="/img/wts.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
-                        {{#if aboutData.max}}
-                        <a href="{{aboutData.max}}" target="_blank" rel="noopener noreferrer" class="footer__social-btn"
-                            aria-label="Max">
+                        {{#if siteSocials.max}}
+                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.max}}" aria-label="Max">
                             <img src="/img/max.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
