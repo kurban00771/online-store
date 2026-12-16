@@ -2,6 +2,10 @@ node_modules/
 sessions/
 TODO_RELEASE.md
 
+.env
+.env.*
+!.env.example
+
 db/*.json
 db/*.tmp
 static/img/about/

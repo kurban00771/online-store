@@ -25,32 +25,6 @@ const uploadCat = makeUpload(catDir);
 const uploadAbout = makeUpload(aboutDir);
 const uploadProd = makeUpload(prodDir);
 
-
-
-
-// if (!fs.existsSync(catDir)) {
-//     fs.mkdirSync(catDir, { recursive: true });
-// }
-
-// const storage = multer.diskStorage({
-//     destination: (req, file, cb) => {
-//         cb(null, catDir);
-//     },
-//     filename: (req, file, cb) => {
-//         const ext = path.extname(file.originalname).toLowerCase();
-//         const safeName = Date.now() + '-' + Math.round(Math.random() * 1e9) + ext;
-//         cb(null, safeName);
-//     }
-// });
-
-
-
-// const upload = multer({
-//     storage,
-//     fileFilter,
-//     limits: { fileSize: 5 * 1024 * 1024 } // 5 МБ
-// });
-
 // 3. СТАТИКА ИДЕТ САМОЙ ПЕРВОЙ (чтобы картинки отдавались мгновенно без сессий)
 app.use(express.static(path.join(__dirname, 'static')));
 
@@ -58,13 +32,39 @@ app.use(express.static(path.join(__dirname, 'static')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// 5. СЕССИИ (подключаются только после статики)
+// 5. КОНФИГУРАЦИЯ ОКРУЖЕНИЯ И СЕССИИ (подключаются только после статики)
 
 const isProd = process.env.NODE_ENV === 'production';
-const sessionSecret = process.env.SESSION_SECRET;
+const sessionSecret = process.env.SESSION_SECRET?.trim() || '';
+const adminLogin = process.env.ADMIN_LOGIN?.trim() || '';
+const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim() || '';
 
-if (isProd && !sessionSecret) {
-    throw new Error('Задайте переменную окружения SESSION_SECRET для запуска в production');
+const BCRYPT_HASH_RE = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
+if (isProd) {
+    const missing = [];
+    if (!sessionSecret) missing.push('SESSION_SECRET');
+    if (!adminLogin) missing.push('ADMIN_LOGIN');
+    if (!adminPasswordHash) missing.push('ADMIN_PASSWORD_HASH');
+
+    if (missing.length > 0) {
+        throw new Error(`Задайте переменные окружения для production: ${missing.join(', ')}`);
+    }
+
+    if (sessionSecret.length < 32) {
+        throw new Error('SESSION_SECRET слишком короткий (минимум 32 символа)');
+    }
+}
+
+if (adminPasswordHash && !BCRYPT_HASH_RE.test(adminPasswordHash)) {
+    throw new Error(
+        'ADMIN_PASSWORD_HASH имеет некорректный формат bcrypt (ожидается 60 символов вида $2b$12$...). ' +
+        'Проверьте, не обрезал ли shell символы $.'
+    );
+}
+
+if (!isProd && (!adminLogin || !adminPasswordHash)) {
+    console.warn('[WARN] ADMIN_LOGIN или ADMIN_PASSWORD_HASH не заданы — вход в админку отключён. Задайте их в .env и запускайте через npm run dev.');
 }
 
 app.use(session({
@@ -162,7 +162,6 @@ app.post('/edit_cat', requireAuth, uploadCat.single('photo'), editCat);
 app.post('/add_cat', requireAuth, uploadCat.single('photo'), addCat);
 app.post('/edit_phones', requireAuth, editPhones);
 app.post('/edit_set', requireAuth, editSet);
-// app.post('/edit_set', uep, editSet);
 app.get('/get_set', requireAuth, getSet);
 app.get('/get_prod', requireAuth, getProd);
 app.get('/get_cat', requireAuth, getCat);
@@ -662,8 +661,7 @@ function editPhones(req, res) {
             tel,
             view: view || tel
         };
-    })
-    // .filter(item => item.tel);
+    });
 
     const nextAboutData = { ...aboutData, phones: cleanPhones };
     saveJsonAtomic(aboutPath, nextAboutData);
@@ -689,8 +687,7 @@ function editSet(req, res) {
 }
 
 function getSet(req, res) {
-    const { auth, ...safeAboutData } = aboutData;
-    res.json(safeAboutData);
+    res.json(aboutData);
 }
 
 function getProd(req, res) {
@@ -732,15 +729,14 @@ async function checkAuth(req, res) {
         const pass = typeof body.pass === 'string' ? body.pass : '';
         const remember = Boolean(body.remember);
 
-        const authCfg = aboutData?.auth;
-        if (!authCfg?.login || !authCfg?.passwordHash) {
-            console.error('Не настроен блок aboutData.auth');
+        if (!adminLogin || !adminPasswordHash) {
+            console.error('Не заданы переменные окружения ADMIN_LOGIN или ADMIN_PASSWORD_HASH');
             return res.status(500).send('Ошибка настройки авторизации');
         }
 
-        const passOk = await bcrypt.compare(pass, authCfg.passwordHash);
+        const passOk = await bcrypt.compare(pass, adminPasswordHash);
 
-        if (login === authCfg.login && passOk) {
+        if (login === adminLogin && passOk) {
             loginAttempts.delete(ip);
             req.session.isAdmin = true;
             if (remember) req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
@@ -837,8 +833,6 @@ function category(req, res) {
         pageTitle: currentCat ? `${currentCat.title} — Столовая № 1` : 'Категория не найдена — Столовая № 1',
         pageStyles: ['header.css', 'footer.css', 'products.css']
     });
-
-    // res.render('category.hbs', { aboutData, catData, prodData });
 }
 
 function contact(req, res) {
