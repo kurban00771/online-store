@@ -119,10 +119,25 @@ app.use((req, res, next) => {
 
 function normalizeSocialUrl(raw) {
     const val = String(raw || '').trim();
-    if (!val) return '';
-    if (/^https?:\/\//i.test(val)) return val;
-    if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(val)) return `https://${val}`;
-    return '';
+    if (!val || /\s/.test(val)) return '';
+
+    let candidate = '';
+    if (/^https?:\/\//i.test(val)) {
+        candidate = val;
+    } else if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(val)) {
+        candidate = `https://${val}`;
+    } else {
+        return '';
+    }
+
+    try {
+        const url = new URL(candidate);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(url.hostname)) return '';
+        return url.href;
+    } catch {
+        return '';
+    }
 }
 
 function obfuscateValue(str) {
@@ -239,7 +254,7 @@ function catchError(err, req, res, next) {
     }
 
     if (err.code === 'INVALID_FILE_TYPE') {
-        return res.status(400).json({ error: 'Разрешены только изображения, кроме HEIC и SVG!' });
+        return res.status(400).json({ error: 'Разрешены только JPG, PNG, WebP и AVIF' });
     }
 
     if (err instanceof multer.MulterError) {
@@ -680,9 +695,33 @@ function editSet(req, res) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const nextAboutData = { ...aboutData };
 
-    if (typeof body.tg === 'string') nextAboutData.telegram = body.tg.trim();
-    if (typeof body.wts === 'string') nextAboutData.wts = body.wts.trim();
-    if (typeof body.max === 'string') nextAboutData.max = body.max.trim();
+    const socialFields = [
+        { bodyKey: 'tg', dataKey: 'telegram', label: 'Телеграм', example: 'https://t.me/username' },
+        { bodyKey: 'wts', dataKey: 'wts', label: 'WhatsApp', example: 'https://wa.me/79990000000' },
+        { bodyKey: 'max', dataKey: 'max', label: 'Макс', example: 'https://max.ru/username' }
+    ];
+
+    for (const { bodyKey, dataKey, label, example } of socialFields) {
+        if (body[bodyKey] === undefined) continue;
+        if (typeof body[bodyKey] !== 'string') {
+            return res.status(400).json({ error: `Некорректное значение поля «${label}»` });
+        }
+
+        const raw = body[bodyKey].trim();
+        if (!raw) {
+            nextAboutData[dataKey] = '';
+            continue;
+        }
+
+        const normalized = normalizeSocialUrl(raw);
+        if (!normalized) {
+            return res.status(400).json({
+                error: `Некорректная ссылка в поле «${label}». Укажите полную ссылку вида ${example} (или оставьте поле пустым)`
+            });
+        }
+
+        nextAboutData[dataKey] = normalized;
+    }
 
     saveJsonAtomic(aboutPath, nextAboutData);
     Object.assign(aboutData, nextAboutData);

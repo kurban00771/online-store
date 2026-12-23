@@ -203,6 +203,15 @@
     border: 1px solid var(--admin-border-subtle);
     border-radius: var(--admin-radius-md);
     box-shadow: var(--admin-shadow-sm);
+
+    &--stack {
+        align-items: stretch;
+
+        .main__set-label {
+            flex: 1 0 100%;
+            width: 100%;
+        }
+    }
 }
 
 .main__set-wrapper {
@@ -226,10 +235,6 @@
     font-weight: 500;
     line-height: 1.3;
     color: var(--admin-text-muted);
-
-    &:not(:first-child) {
-        margin-top: 14px;
-    }
 }
 
 .main__set-input {
@@ -382,21 +387,28 @@ textarea.main__set-input {
     white-space: nowrap;
     cursor: pointer;
     outline: none;
-    transition: background-color var(--admin-transition);
+    transition: 
+    background-color var(--admin-transition),
+    opacity var(--admin-transition);
 
     @media (hover: hover) {
-        &:hover {
+        &:hover:not(:disabled) {
             background: var(--admin-accent-hover);
         }
     }
 
-    &:active {
+    &:active:not(:disabled) {
         background: var(--admin-accent-active);
     }
 
     &:focus-visible {
         outline: 2px solid var(--admin-accent);
         outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 }
 
@@ -579,10 +591,11 @@ textarea.main__set-input {
     cursor: pointer;
     transition:
         background-color var(--admin-transition),
-        color var(--admin-transition);
+        color var(--admin-transition),
+        opacity var(--admin-transition);
 
     @media (hover: hover) {
-        &:hover {
+        &:hover:not(:disabled) {
             background: var(--admin-bg);
             color: var(--admin-text);
         }
@@ -591,6 +604,11 @@ textarea.main__set-input {
     &:focus-visible {
         outline: 2px solid var(--admin-accent);
         outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
     }
 }
 
@@ -865,15 +883,16 @@ select.modal__prod {
     transition:
         background-color var(--admin-transition),
         border-color var(--admin-transition),
-        color var(--admin-transition);
+        color var(--admin-transition),
+        opacity var(--admin-transition);
 
     @media (hover: hover) {
-        &:hover {
+        &:hover:not(:disabled) {
             background: var(--admin-accent-hover);
         }
     }
 
-    &:active {
+    &:active:not(:disabled) {
         background: var(--admin-accent-active);
     }
 
@@ -882,19 +901,24 @@ select.modal__prod {
         outline-offset: 2px;
     }
 
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
     &--danger {
         border-color: var(--admin-danger-border);
         background: var(--admin-surface);
         color: var(--admin-danger);
 
         @media (hover: hover) {
-            &:hover {
+            &:hover:not(:disabled) {
                 border-color: var(--admin-danger);
                 background: var(--admin-danger-bg);
             }
         }
 
-        &:active {
+        &:active:not(:disabled) {
             border-color: var(--admin-danger-active);
             background: var(--admin-danger-bg);
             color: var(--admin-danger-active);

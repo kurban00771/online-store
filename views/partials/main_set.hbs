@@ -18,40 +18,41 @@
         <button class="main__set-btn" id="soc_btn">Изменить</button>
     </div>
     <h2 class="main__h2">Страница о нас</h2>
-    <div class="main__set-block">
+    <div class="main__set-block main__set-block--stack">
         <label class="main__set-label">
             <p class="main__set-text">Заголовок</p>
             <input type="text" class="main__set-input" id="desc_title" placeholder="Заголовок">
+        </label>
+        <label class="main__set-label">
             <p class="main__set-text">Описание</p>
             <textarea class="main__set-input" id="desc" placeholder="Описание"></textarea>
-            {{!-- <input type="text" class="main__set-input" id="desc" placeholder="Описание"> --}}
         </label>
-        {{!-- <button class="main__set-btn" id="desc_btn">Изменить</button> --}}
     </div>
-    <div class="main__set-block">
+    <div class="main__set-block main__set-block--stack">
         <label class="main__set-label">
             <p class="main__set-text">Заголовок блока о нас</p>
             <input type="text" class="main__set-input" id="about_title" placeholder="Заголовок блока о нас">
+        </label>
+        <label class="main__set-label">
             <p class="main__set-text">Описание блока о нас</p>
             <textarea class="main__set-input" id="about_desc" placeholder="Описание блока о нас"></textarea>
         </label>
-        {{!-- <button class="main__set-btn" id="about__block-btn">Изменить</button> --}}
     </div>
     <div class="main__set-block">
         <label class="main__set-label">
             <p class="main__set-text">Картинка о нас 1</p>
-            <input type="file" class="main__set-input" id="about_img1">
+            <input type="file" class="main__set-input" id="about_img1" accept="image/jpeg,image/png,image/webp,image/avif">
         </label>
         <label class="main__set-label">
             <p class="main__set-text">Картинка о нас 2</p>
-            <input type="file" class="main__set-input" id="about_img2">
+            <input type="file" class="main__set-input" id="about_img2" accept="image/jpeg,image/png,image/webp,image/avif">
         </label>
         <button class="main__set-btn" id="about_btn">Изменить</button>
     </div>
     <div class="main__set-block">
         <label class="main__set-label">
             <p class="main__set-text">Фото в контактах</p>
-            <input type="file" class="main__set-input" id="img_bg">
+            <input type="file" class="main__set-input" id="img_bg" accept="image/jpeg,image/png,image/webp,image/avif">
         </label>
         <button class="main__set-btn" id="photo_btn">Изменить</button>
     </div>
@@ -96,8 +97,3 @@
         <button class="main__set-btn" id="work_btn">Изменить</button>
     </div>
 </section>
-
-
-
-
-

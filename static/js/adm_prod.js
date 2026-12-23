@@ -19,6 +19,7 @@
     const spanId = overlay.querySelector('#prod_id');
 
     let currentProdTitle = '';
+    let isModalBusy = false;
 
     deleteBtn.addEventListener('click', deleteProd);
 
@@ -44,29 +45,53 @@
         }
     });
 
+    function setModalBusy(busy) {
+        isModalBusy = busy;
+        editBtn.disabled = busy;
+        deleteBtn.disabled = busy;
+        if (closeBtn) closeBtn.disabled = busy;
+    }
+
     async function deleteProd() {
+        if (isModalBusy) return;
+
         const id = spanId.textContent.trim();
         if (!id) return;
 
         const ok = confirm(`Удалить блюдо «${currentProdTitle || id}»? Это действие нельзя отменить.`);
         if (!ok) return;
 
-        const result = await adminFetch('/delete_prod', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id })
-        });
+        let keepDisabled = false;
+        setModalBusy(true);
 
-        if (!result.ok) {
-            if (!result.redirected) alert(result.error || 'Не удалось удалить товар');
-            return;
+        try {
+            const result = await adminFetch('/delete_prod', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+
+            if (!result.ok) {
+                if (result.redirected) {
+                    keepDisabled = true;
+                    return;
+                }
+                alert(result.error || 'Не удалось удалить товар');
+                return;
+            }
+
+            keepDisabled = true;
+            alert(result.data.message || 'Товар удалён');
+            window.location.reload();
+        } finally {
+            if (!keepDisabled) {
+                setModalBusy(false);
+            }
         }
-
-        alert(result.data.message || 'Товар удалён');
-        window.location.reload();
     }
 
     async function showModalProd(e) {
+        if (isModalBusy) return;
         const block = e.target.closest('.main__li');
         if (!block) return;
 
@@ -88,16 +113,20 @@
         prodCat.value = prod.categorie;
         prodActive.checked = Boolean(prod.active);
         prodImage.value = '';
+        setModalBusy(false);
         overlay.classList.add('is-open');
     }
 
     function closeModal() {
+        if (isModalBusy) return;
         currentProdTitle = '';
         if (overlay) overlay.classList.remove('is-open');
         if (prodImage) prodImage.value = '';
     }
 
     async function editProd() {
+        if (isModalBusy) return;
+
         const name = prodName.value;
         const photo = prodImage.files[0];
         const active = prodActive.checked;
@@ -115,21 +144,37 @@
         formData.append('desc', desc);
         formData.append('categorie', categorie);
 
-        const result = await adminFetch('/edit_prod', {
-            method: 'POST',
-            body: formData
-        });
+        let keepDisabled = false;
+        setModalBusy(true);
 
-        if (!result.ok) {
-            if (!result.redirected) alert(result.error || 'Не удалось изменить товар');
-            return;
+        try {
+            const result = await adminFetch('/edit_prod', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!result.ok) {
+                if (result.redirected) {
+                    keepDisabled = true;
+                    return;
+                }
+                alert(result.error || 'Не удалось изменить товар');
+                return;
+            }
+
+            keepDisabled = true;
+            alert('Товар изменён');
+            window.location.reload();
+        } finally {
+            if (!keepDisabled) {
+                setModalBusy(false);
+            }
         }
-
-        alert('Товар изменён');
-        window.location.reload();
     }
 
     async function addProd() {
+        if (sendBtn.disabled) return;
+
         const name = nameInput.value;
         const photo = photoInput.files[0];
         if (!photo) {
@@ -143,18 +188,32 @@
         formData.append('desc', descInput.value);
         formData.append('categorie', addCatSelect.value);
 
-        const result = await adminFetch('/add_prod', {
-            method: 'POST',
-            body: formData
-        });
+        let keepDisabled = false;
+        sendBtn.disabled = true;
 
-        if (!result.ok) {
-            if (!result.redirected) alert(result.error || 'Не удалось добавить товар');
-            return;
+        try {
+            const result = await adminFetch('/add_prod', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!result.ok) {
+                if (result.redirected) {
+                    keepDisabled = true;
+                    return;
+                }
+                alert(result.error || 'Не удалось добавить товар');
+                return;
+            }
+
+            keepDisabled = true;
+            alert('Товар добавлен');
+            window.location.reload();
+        } finally {
+            if (!keepDisabled) {
+                sendBtn.disabled = false;
+            }
         }
-
-        alert('Товар добавлен');
-        window.location.reload();
     }
 
     async function renderProd() {

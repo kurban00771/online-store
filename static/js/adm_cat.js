@@ -13,6 +13,7 @@
     const spanId = overlay.querySelector('#cat_id');
 
     let currentCatTitle = '';
+    let isModalBusy = false;
 
     renderCat();
 
@@ -39,7 +40,15 @@
         }
     });
 
+    function setModalBusy(busy) {
+        isModalBusy = busy;
+        editBtn.disabled = busy;
+        deleteBtn.disabled = busy;
+        if (closeBtn) closeBtn.disabled = busy;
+    }
+
     async function showModalCat(e) {
+        if (isModalBusy) return;
         const block = e.target.closest('.main__li');
         if (!block) return;
 
@@ -58,16 +67,20 @@
         catName.value = cat.title;
         catActive.checked = Boolean(cat.active);
         catImage.value = '';
+        setModalBusy(false);
         overlay.classList.add('is-open');
     }
 
     function closeModal() {
+        if (isModalBusy) return;
         currentCatTitle = '';
         if (overlay) overlay.classList.remove('is-open');
         if (catImage) catImage.value = '';
     }
 
     async function addCat() {
+        if (sendBtn.disabled) return;
+
         const name = nameInput.value;
         const photo = photoInput.files[0];
 
@@ -79,20 +92,36 @@
         formData.append('photo', photo);
         formData.append('name', name);
 
-        const result = await adminFetch('/add_cat', {
-            method: 'POST',
-            body: formData
-        });
+        let keepDisabled = false;
+        sendBtn.disabled = true;
 
-        if (!result.ok) {
-            if (!result.redirected) alert(result.error || 'Не удалось добавить категорию');
-            return;
+        try {
+            const result = await adminFetch('/add_cat', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!result.ok) {
+                if (result.redirected) {
+                    keepDisabled = true;
+                    return;
+                }
+                alert(result.error || 'Не удалось добавить категорию');
+                return;
+            }
+
+            keepDisabled = true;
+            window.location.reload();
+        } finally {
+            if (!keepDisabled) {
+                sendBtn.disabled = false;
+            }
         }
-
-        window.location.reload();
     }
 
     async function editCat() {
+        if (isModalBusy) return;
+
         const name = catName.value;
         const photo = catImage.files[0];
         const active = catActive.checked;
@@ -104,43 +133,73 @@
         formData.append('active', active);
         formData.append('id', id);
 
-        const result = await adminFetch('/edit_cat', {
-            method: 'POST',
-            body: formData
-        });
+        let keepDisabled = false;
+        setModalBusy(true);
 
-        if (!result.ok) {
-            if (!result.redirected) alert(result.error || 'Не удалось изменить категорию');
-            return;
+        try {
+            const result = await adminFetch('/edit_cat', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!result.ok) {
+                if (result.redirected) {
+                    keepDisabled = true;
+                    return;
+                }
+                alert(result.error || 'Не удалось изменить категорию');
+                return;
+            }
+
+            keepDisabled = true;
+            alert('Категория изменена');
+            window.location.reload();
+        } finally {
+            if (!keepDisabled) {
+                setModalBusy(false);
+            }
         }
-
-        alert('Категория изменена');
-        window.location.reload();
     }
 
     async function deleteCat() {
+        if (isModalBusy) return;
+
         const id = spanId.textContent.trim();
         if (!id) return;
 
         const ok = confirm(`Удалить категорию «${currentCatTitle || id}»? Это действие нельзя отменить.`);
         if (!ok) return;
 
-        const result = await adminFetch('/delete_cat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id })
-        });
+        let keepDisabled = false;
+        setModalBusy(true);
 
-        if (!result.ok) {
-            if (!result.redirected) alert(result.error || 'Не удалось удалить категорию');
-            return;
+        try {
+            const result = await adminFetch('/delete_cat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+
+            if (!result.ok) {
+                if (result.redirected) {
+                    keepDisabled = true;
+                    return;
+                }
+                alert(result.error || 'Не удалось удалить категорию');
+                return;
+            }
+
+            keepDisabled = true;
+            alert(result.data.message || 'Категория удалена');
+            window.location.reload();
+        } finally {
+            if (!keepDisabled) {
+                setModalBusy(false);
+            }
         }
-
-        alert(result.data.message || 'Категория удалена');
-        window.location.reload();
     }
 
-async function renderCat() {
+    async function renderCat() {
         const result = await adminFetch('/get_cat');
         if (!result.ok) {
             if (!result.redirected) alert(result.error || 'Не удалось загрузить категории');
