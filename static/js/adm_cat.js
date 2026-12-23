@@ -43,8 +43,13 @@
         const block = e.target.closest('.main__li');
         if (!block) return;
 
-        const response = await fetch('/get_cat');
-        const list = await response.json();
+        const result = await adminFetch('/get_cat');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось загрузить категорию');
+            return;
+        }
+
+        const list = Array.isArray(result.data) ? result.data : [];
         const cat = list.find(el => el.id == block.id);
         if (!cat) return;
 
@@ -74,14 +79,14 @@
         formData.append('photo', photo);
         formData.append('name', name);
 
-        const res = await fetch('/add_cat', {
+        const result = await adminFetch('/add_cat', {
             method: 'POST',
             body: formData
         });
 
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            return alert(err.error || 'Не удалось добавить категорию');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось добавить категорию');
+            return;
         }
 
         window.location.reload();
@@ -99,14 +104,14 @@
         formData.append('active', active);
         formData.append('id', id);
 
-        const res = await fetch('/edit_cat', {
+        const result = await adminFetch('/edit_cat', {
             method: 'POST',
             body: formData
         });
 
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            return alert(err.error || 'Не удалось изменить категорию');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось изменить категорию');
+            return;
         }
 
         alert('Категория изменена');
@@ -120,34 +125,43 @@
         const ok = confirm(`Удалить категорию «${currentCatTitle || id}»? Это действие нельзя отменить.`);
         if (!ok) return;
 
-        const res = await fetch('/delete_cat', {
+        const result = await adminFetch('/delete_cat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id })
         });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            return alert(data.error || 'Не удалось удалить категорию');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось удалить категорию');
+            return;
         }
 
-        alert(data.message || 'Категория удалена');
+        alert(result.data.message || 'Категория удалена');
         window.location.reload();
     }
 
-    async function renderCat() {
-        const response = await fetch('/get_cat');
-        const list = await response.json();
+async function renderCat() {
+        const result = await adminFetch('/get_cat');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось загрузить категории');
+            return;
+        }
+
+        const list = Array.isArray(result.data) ? result.data : [];
         let html = '';
 
         for (const el of list) {
+            const id = escapeHtml(el.id);
+            const title = escapeHtml(el.title);
+            const img = encodeURIComponent(el.img || '');
+
             html += `
-            <div class="main__li" id="${el.id}">
-                <div class="main__id w50">${el.id}</div>
+            <div class="main__li" id="${id}">
+                <div class="main__id w50">${id}</div>
                 <div class="main__img-block w100">
-                    <img src="/img/categories/${el.img}" class="main__img">
+                    <img src="/img/categories/${img}" class="main__img">
                 </div>
-                <div class="main__name w150">${el.title}</div>
+                <div class="main__name w150">${title}</div>
                 <div class="main__active w100">${el.active ? 'Активный' : 'Не активный'}</div>
             </div>
             `;
@@ -155,4 +169,5 @@
 
         catListEl.innerHTML = html;
     }
+
 })();

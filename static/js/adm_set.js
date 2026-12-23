@@ -16,15 +16,15 @@
     const addr2 = document.querySelector('#address2');
     const workTime = document.querySelector('#work_time');
     const phoCon = document.querySelector('#img_bg');
-    const photoBtn = document.querySelector('#photo_btn')
+    const photoBtn = document.querySelector('#photo_btn');
     const addrBtn = document.querySelector('#address_btn');
     const workBtn = document.querySelector('#work_btn');
     const telBtn = document.querySelector('#tel_btn');
     const socBtn = document.querySelector('#soc_btn');
     const aboutBtn = document.querySelector('#about_btn');
-    const setData = await getData();
 
-    // console.log(setData);
+    const setData = await getData();
+    if (!setData) return;
 
     renderWorkTime();
     renderAddress();
@@ -49,14 +49,14 @@
         const formData = new FormData();
         formData.append('photMain', photMain);
 
-        const res = await fetch('/edit_cont_phot', {
+        const result = await adminFetch('/edit_cont_phot', {
             method: 'POST',
             body: formData
         });
 
-        if (!res.ok) {
-            const err = await res.json();
-            return alert(err.error);
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось загрузить фото');
+            return;
         }
 
         alert('Фото контактов сохранено');
@@ -64,8 +64,8 @@
     }
 
     function renderAddress() {
-        addr1.value = setData.address1;
-        addr2.value = setData.address2;
+        addr1.value = setData.address1 || '';
+        addr2.value = setData.address2 || '';
     }
 
     function renderWorkTime() {
@@ -74,28 +74,39 @@
 
     async function editWorkTime() {
         const value = workTime.value;
-        const res = await fetch('/edit_work_time', {
+        const result = await adminFetch('/edit_work_time', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ workTime: value })
         });
-        const data = await res.json();
-        alert(data.message || data.error);
-        if (res.ok) window.location.reload();
+
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось сохранить график работы');
+            return;
+        }
+
+        alert(result.data.message || 'График работы изменён');
+        window.location.reload();
     }
 
     async function editAddress() {
         const val1 = addr1.value;
         const val2 = addr2.value;
-        const res = await fetch('/edit_addr', {
+        const result = await adminFetch('/edit_addr', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ addr1: val1, addr2: val2 })
         });
-        const data = await res.json();
-        alert(data.message || data.error);
-        if (res.ok) window.location.reload();
+
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось сохранить адрес');
+            return;
+        }
+
+        alert(result.data.message || 'Адрес изменён');
+        window.location.reload();
     }
+
     function renderPhones() {
         const p1 = setData.phones?.[0] || {};
         const p2 = setData.phones?.[1] || {};
@@ -104,20 +115,27 @@
         phoneInp2.value = p2.tel || '';
         viewInp2.value = p2.view || '';
     }
+
     async function editPhones() {
         const phones = [
             { tel: phoneInp1.value || '', view: viewInp1.value || '' },
             { tel: phoneInp2.value || '', view: viewInp2.value || '' }
         ];
-        const res = await fetch('/edit_phones', {
+        const result = await adminFetch('/edit_phones', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ phones })
         });
-        const data = await res.json();
-        alert(data.message || data.error);
-        if (res.ok) window.location.reload();
+
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось сохранить телефоны');
+            return;
+        }
+
+        alert(result.data.message || 'Телефоны изменены');
+        window.location.reload();
     }
+
     async function editDesc() {
         const title = descTitleInp.value;
         const desc = descInp.value;
@@ -126,7 +144,6 @@
 
         const photo1 = aboutImg1.files[0];
         const photo2 = aboutImg2.files[0];
-        let url = "/edit_about";
         const formData = new FormData();
         formData.append('title1', title);
         formData.append('desc1', desc);
@@ -134,48 +151,59 @@
         formData.append('desc2', desc2);
         if (photo1) formData.append('photo1', photo1);
         if (photo2) formData.append('photo2', photo2);
-        const res = await fetch(url, {
+
+        const result = await adminFetch('/edit_about', {
             method: 'POST',
-            // headers: { 'Content-Type': 'application/json' },
-            body: formData,
-            // body: JSON.stringify({ title, desc })
+            body: formData
         });
-        if (!res.ok) {
-            const err = await res.json();
-            return alert(err.error)
+
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось сохранить блок «О нас»');
+            return;
         }
+
         alert('Страница о нас изменена');
         window.location.reload();
     }
+
     function renderAbout() {
-        descTitleInp.value = setData.title_top;
-        descInp.value = setData.desc;
-        aboutTitle.value = setData.about_title;
-        aboutDesc.value = setData.about_desc;
+        descTitleInp.value = setData.title_top || '';
+        descInp.value = setData.desc || '';
+        aboutTitle.value = setData.about_title || '';
+        aboutDesc.value = setData.about_desc || '';
     }
-async function editSoc() {
+
+    async function editSoc() {
         const tg = tgInp.value;
         const wts = wtsInp.value;
         const max = maxInp.value;
-        const res = await fetch('/edit_set', {
+        const result = await adminFetch('/edit_set', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ tg, wts, max })
         });
-        const data = await res.json();
-        alert(data.message || data.error);
-        if (res.ok) window.location.reload();
-    }
-    function renderSoc() {
-        tgInp.value = setData.telegram;
-        wtsInp.value = setData.wts;
-        maxInp.value = setData.max;
-    }
-    async function getData() {
-        const url = "/get_set";
-        const response = await fetch(url);
-        const setData = await response.json();
-        return setData;
-    }
-})()
 
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось сохранить ссылки');
+            return;
+        }
+
+        alert(result.data.message || 'Настройки изменены');
+        window.location.reload();
+    }
+
+    function renderSoc() {
+        tgInp.value = setData.telegram || '';
+        wtsInp.value = setData.wts || '';
+        maxInp.value = setData.max || '';
+    }
+
+    async function getData() {
+        const result = await adminFetch('/get_set');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось загрузить настройки');
+            return null;
+        }
+        return result.data;
+    }
+})();

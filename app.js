@@ -140,36 +140,42 @@ function obfuscateValue(str) {
     return out.toString('hex');
 }
 
-function requireAuth(req, res, next) {
+function requirePageAuth(req, res, next) {
+    res.set('Cache-Control', 'no-store');
     if (req.session && req.session.isAdmin) return next();
-    if (req.method === 'GET') return res.redirect('/admin/auth');
-    res.status(401).json({ error: 'Требуется авторизация' });
+    return res.redirect('/admin/auth');
+}
+
+function requireApiAuth(req, res, next) {
+    res.set('Cache-Control', 'no-store');
+    if (req.session && req.session.isAdmin) return next();
+    return res.status(401).json({ error: 'Требуется авторизация' });
 }
 
 // 8. МАРШРУТЫ (РОУТЫ)
-app.post('/edit_cont_phot', requireAuth, uploadAbout.single('photMain'), editContPhot);
-app.post('/edit_addr', requireAuth, editAddr);
-app.post('/edit_work_time', requireAuth, editWorkTime);
-app.post('/edit_about', requireAuth, uploadAbout.fields([
+app.post('/edit_cont_phot', requireApiAuth, uploadAbout.single('photMain'), editContPhot);
+app.post('/edit_addr', requireApiAuth, editAddr);
+app.post('/edit_work_time', requireApiAuth, editWorkTime);
+app.post('/edit_about', requireApiAuth, uploadAbout.fields([
     { name: 'photo1', maxCount: 1 },
     { name: 'photo2', maxCount: 1 }
 ]), editAbout);
-app.post('/edit_prod', requireAuth, uploadProd.single('photo'), editProd);
-app.post('/delete_prod', requireAuth, deleteProd);
-app.post('/delete_cat', requireAuth, deleteCat);
-app.post('/add_prod', requireAuth, uploadProd.single('photo'), addProd);
-app.post('/edit_cat', requireAuth, uploadCat.single('photo'), editCat);
-app.post('/add_cat', requireAuth, uploadCat.single('photo'), addCat);
-app.post('/edit_phones', requireAuth, editPhones);
-app.post('/edit_set', requireAuth, editSet);
-app.get('/get_set', requireAuth, getSet);
-app.get('/get_prod', requireAuth, getProd);
-app.get('/get_cat', requireAuth, getCat);
+app.post('/edit_prod', requireApiAuth, uploadProd.single('photo'), editProd);
+app.post('/delete_prod', requireApiAuth, deleteProd);
+app.post('/delete_cat', requireApiAuth, deleteCat);
+app.post('/add_prod', requireApiAuth, uploadProd.single('photo'), addProd);
+app.post('/edit_cat', requireApiAuth, uploadCat.single('photo'), editCat);
+app.post('/add_cat', requireApiAuth, uploadCat.single('photo'), addCat);
+app.post('/edit_phones', requireApiAuth, editPhones);
+app.post('/edit_set', requireApiAuth, editSet);
+app.get('/get_set', requireApiAuth, getSet);
+app.get('/get_prod', requireApiAuth, getProd);
+app.get('/get_cat', requireApiAuth, getCat);
 app.post('/check_auth', checkAuth);
 
 app.get('/admin/auth', auth);
 app.post('/admin/logout', adminLogout);
-app.use('/admin', requireAuth);
+app.use('/admin', requirePageAuth);
 app.get('/admin', (req, res) => res.redirect('/admin/categories'));
 app.get('/admin/settings', adminSet);
 
@@ -798,6 +804,10 @@ function adminCat(req, res) {
 }
 
 function auth(req, res) {
+    res.set('Cache-Control', 'no-store');
+    if (req.session && req.session.isAdmin) {
+        return res.redirect('/admin/categories');
+    }
     res.render('auth.hbs', {
         pageTitle: 'Вход в админ-панель',
         pageStyles: ['auth.css']

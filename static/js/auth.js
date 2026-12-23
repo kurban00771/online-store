@@ -25,9 +25,15 @@ authForm.addEventListener('submit', async (e) => {
             body: JSON.stringify({ login, pass, remember })
         });
 
+        const contentType = (response.headers.get('content-type') || '').toLowerCase();
         const answer = await response.text();
+
         if (!response.ok || answer !== 'Успешно') {
-            alert(answer || 'Ошибка входа');
+            const isHtml = contentType.includes('text/html') || /^\s*</.test(answer);
+            const msg = isHtml
+                ? 'Сервер временно недоступен. Попробуйте чуть позже'
+                : (answer.trim() || 'Ошибка входа');
+            alert(msg);
             return;
         }
 

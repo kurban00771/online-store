@@ -51,18 +51,18 @@
         const ok = confirm(`Удалить блюдо «${currentProdTitle || id}»? Это действие нельзя отменить.`);
         if (!ok) return;
 
-        const res = await fetch('/delete_prod', {
+        const result = await adminFetch('/delete_prod', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id })
         });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            return alert(data.error || 'Не удалось удалить товар');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось удалить товар');
+            return;
         }
 
-        alert(data.message || 'Товар удалён');
+        alert(result.data.message || 'Товар удалён');
         window.location.reload();
     }
 
@@ -70,8 +70,13 @@
         const block = e.target.closest('.main__li');
         if (!block) return;
 
-        const response = await fetch('/get_prod');
-        const prodList = await response.json();
+        const result = await adminFetch('/get_prod');
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось загрузить товар');
+            return;
+        }
+
+        const prodList = Array.isArray(result.data) ? result.data : [];
         const prod = prodList.find(el => el.id == block.id);
         if (!prod) return;
 
@@ -100,8 +105,7 @@
         const categorie = prodCat.value;
         const price = prodPrice.value;
         const desc = prodDesc.value;
-        let url = '/edit_prod';
-        // fetch('/edit_prod', url);
+
         const formData = new FormData();
         if (photo) formData.append('photo', photo);
         formData.append('name', name);
@@ -110,61 +114,87 @@
         formData.append('price', price);
         formData.append('desc', desc);
         formData.append('categorie', categorie);
-        const res = await fetch(url, {
+
+        const result = await adminFetch('/edit_prod', {
             method: 'POST',
             body: formData
         });
-        if (!res.ok) {
-            const err = await res.json();
-            return alert(err.error);
+
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось изменить товар');
+            return;
         }
+
         alert('Товар изменён');
         window.location.reload();
     }
+
     async function addProd() {
         const name = nameInput.value;
         const photo = photoInput.files[0];
         if (!photo) {
             return alert('Выберите фото');
         }
-        const url = '/add_prod';
+
         const formData = new FormData();
         formData.append('photo', photo);
         formData.append('name', name);
         formData.append('price', priceInput.value);
         formData.append('desc', descInput.value);
         formData.append('categorie', addCatSelect.value);
-        const res = await fetch(url, { method: 'POST', body: formData });
-        if (!res.ok) {
-            const err = await res.json();
-            return alert(err.error);
+
+        const result = await adminFetch('/add_prod', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!result.ok) {
+            if (!result.redirected) alert(result.error || 'Не удалось добавить товар');
+            return;
         }
+
         alert('Товар добавлен');
         window.location.reload();
     }
+
     async function renderProd() {
-        const [prodResponse, catResponse] = await Promise.all([
-            fetch('/get_prod'),
-            fetch('/get_cat')
+        const [prodRes, catRes] = await Promise.all([
+            adminFetch('/get_prod'),
+            adminFetch('/get_cat')
         ]);
-        const prodList = await prodResponse.json();
-        const catList = await catResponse.json();
+
+        if (!prodRes.ok || !catRes.ok) {
+            if (!prodRes.redirected && !catRes.redirected) {
+                alert(prodRes.error || catRes.error || 'Не удалось загрузить товары');
+            }
+            return;
+        }
+
+        const prodList = Array.isArray(prodRes.data) ? prodRes.data : [];
+        const catList = Array.isArray(catRes.data) ? catRes.data : [];
         let html = '';
+
         for (const el of prodList) {
-            const catTitle = catList.find(c => c.id == el.categorie)?.title || 'Без категории';
+            const id = escapeHtml(el.id);
+            const title = escapeHtml(el.title);
+            const price = escapeHtml(el.price);
+            const catTitle = escapeHtml(catList.find(c => c.id == el.categorie)?.title || 'Без категории');
+            const img = encodeURIComponent(el.img || '');
+
             html += `
-            <div class="main__li" id="${el.id}">
-                <div class="main__id w50">${el.id}</div>
+            <div class="main__li" id="${id}">
+                <div class="main__id w50">${id}</div>
                 <div class="main__img-block w100">
-                    <img src="/img/products/${el.img}" class="main__img">
+                    <img src="/img/products/${img}" class="main__img">
                 </div>
                 <div class="main__cat w150">${catTitle}</div>
-                <div class="main__name w300">${el.title}</div>
-                <div class="main__price w100">${el.price}</div>
+                <div class="main__name w300">${title}</div>
+                <div class="main__price w100">${price}</div>
                 <div class="main__active w100">${el.active ? 'Активный' : 'Не активный'}</div>
             </div>
         `;
         }
+
         prodListEl.innerHTML = html;
     }
 })();
