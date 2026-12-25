@@ -9,12 +9,27 @@ const bcrypt = require('bcrypt');
 const session = require('express-session');
 const FileStore = require('session-file-store')(session);
 const multer = require('multer');
-// const bodyParser = require('body-parser');
-// const uep = bodyParser.urlencoded({ extended: false });
+const { sendOrderNotifications } = require('./services/notify');
 const aboutData = require('./db/about.json');
 const catData = require('./db/categories.json');
 const prodData = require('./db/products.json');
-// const { emitWarning } = require('process');
+
+const aboutPath = path.join(__dirname, 'db', 'about.json');
+const catPath = path.join(__dirname, 'db', 'categories.json');
+const prodPath = path.join(__dirname, 'db', 'products.json');
+const ordersPath = path.join(__dirname, 'db', 'orders.json');
+
+const ORDER_TTL_DAYS = 30;
+const ORDER_MAX_COUNT = 200;
+const ORDER_MAX_ID = 9999;
+
+const MAX_CART_ITEMS = 50;
+const MAX_ITEM_QTY = 99;
+
+const ordersStore = loadOrdersStore(ordersPath);
+if (rotateOrders(ordersStore)) {
+    saveJsonAtomic(ordersPath, ordersStore);
+}
 
 // 2. ПОДГОТОВКА ПАПКИ И MULTER ДЛЯ ЗАГРУЗКИ ФОТО
 
@@ -38,6 +53,16 @@ const isProd = process.env.NODE_ENV === 'production';
 const sessionSecret = process.env.SESSION_SECRET?.trim() || '';
 const adminLogin = process.env.ADMIN_LOGIN?.trim() || '';
 const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim() || '';
+
+const rawYandexMetrikaId = process.env.YANDEX_METRIKA_ID?.trim() || '';
+let yandexMetrikaId = '';
+if (rawYandexMetrikaId) {
+    if (/^\d+$/.test(rawYandexMetrikaId)) {
+        yandexMetrikaId = rawYandexMetrikaId;
+    } else {
+        console.warn('[WARN] YANDEX_METRIKA_ID должен состоять только из цифр — счетчик отключён.');
+    }
+}
 
 const BCRYPT_HASH_RE = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 
@@ -89,14 +114,19 @@ hbs.registerPartials(path.join(__dirname, 'views', 'partials'));
 
 // 7. MIDDLEWARE И ПРОВЕРКА АВТОРИЗАЦИИ
 app.use((req, res, next) => {
+    const isAdminRoute = req.path.startsWith('/admin');
+
     res.locals.req = req;
     res.locals.currentYear = new Date().getFullYear();
+    res.locals.yandexMetrikaId = isAdminRoute ? '' : yandexMetrikaId;
     res.locals.activeNav = {
         home: req.path === '/',
         about: req.path === '/about',
         contact: req.path === '/contact',
+        cart: req.path === '/cart',
         cat: req.path.startsWith('/admin/categories'),
         prod: req.path.startsWith('/admin/products'),
+        orders: req.path.startsWith('/admin/orders'),
         set: req.path.startsWith('/admin/settings'),
     };
     res.locals.sitePhones = (Array.isArray(aboutData.phones) ? aboutData.phones : [])
@@ -168,6 +198,9 @@ function requireApiAuth(req, res, next) {
 }
 
 // 8. МАРШРУТЫ (РОУТЫ)
+app.post('/api/cart/preview', previewCart);
+app.post('/api/order', createOrder);
+
 app.post('/edit_cont_phot', requireApiAuth, uploadAbout.single('photMain'), editContPhot);
 app.post('/edit_addr', requireApiAuth, editAddr);
 app.post('/edit_work_time', requireApiAuth, editWorkTime);
@@ -221,10 +254,6 @@ function getNextId(list) {
     return Math.max(0, ...list.map(el => Number(el.id) || 0)) + 1;
 }
 
-const aboutPath = path.join(__dirname, 'db', 'about.json');
-const catPath = path.join(__dirname, 'db', 'categories.json');
-const prodPath = path.join(__dirname, 'db', 'products.json');
-
 function saveJsonAtomic(filePath, data) {
     const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.round(Math.random() * 1e6)}.tmp`;
     const content = JSON.stringify(data, null, 2);
@@ -239,6 +268,362 @@ function saveJsonAtomic(filePath, data) {
             } catch (_) { }
         }
         throw err;
+    }
+}
+
+function loadOrdersStore(filePath) {
+    if (!fs.existsSync(filePath)) {
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+        const initialStore = { lastId: 0, items: [] };
+        saveJsonAtomic(filePath, initialStore);
+        return initialStore;
+    }
+
+    let parsed;
+    try {
+        const raw = fs.readFileSync(filePath, 'utf8');
+        parsed = JSON.parse(raw);
+    } catch (err) {
+        throw new Error(`Не удалось прочитать или распарсить ${filePath}: ${err.message}`);
+    }
+
+    if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        Array.isArray(parsed) ||
+        !Number.isInteger(parsed.lastId) ||
+        parsed.lastId < 0 ||
+        !Array.isArray(parsed.items)
+    ) {
+        throw new Error(
+            `Некорректная структура ${filePath}: ожидается объект { lastId: целое >= 0, items: [] }`
+        );
+    }
+
+    return parsed;
+}
+
+function rotateOrders(store) {
+    const cutoff = Date.now() - ORDER_TTL_DAYS * 24 * 60 * 60 * 1000;
+    const original = Array.isArray(store.items) ? store.items : [];
+
+    let nextItems = original.filter(order => {
+        const ts = Date.parse(order?.createdAt);
+        return Number.isFinite(ts) && ts >= cutoff;
+    });
+
+    if (nextItems.length > ORDER_MAX_COUNT) {
+        nextItems = [...nextItems]
+            .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+            .slice(-ORDER_MAX_COUNT);
+    }
+
+    const changed = nextItems.length !== original.length;
+    store.items = nextItems;
+    return changed;
+}
+
+function getNextOrderId(store) {
+    return (store.lastId % ORDER_MAX_ID) + 1;
+}
+
+function normalizePhone(raw) {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    const hasLeadingPlus = trimmed.startsWith('+');
+    const digits = trimmed.replace(/\D/g, '');
+
+    if (digits.length < 10 || digits.length > 15) {
+        return null;
+    }
+
+    return hasLeadingPlus ? `+${digits}` : digits;
+}
+
+function buildValidatedCart(rawItems, { strictQty = false } = {}) {
+    if (!Array.isArray(rawItems)) {
+        return {
+            items: [],
+            total: 0,
+            removedIds: [],
+            hasInvalidItem: false,
+            tooManyItems: false
+        };
+    }
+
+    const activeCatIds = new Set(
+        catData
+            .filter(cat => cat && cat.active === true)
+            .map(cat => Number(cat.id))
+    );
+
+    const prodById = new Map(
+        prodData
+            .filter(prod => prod)
+            .map(prod => [Number(prod.id), prod])
+    );
+
+    const qtyById = new Map();
+    let hasInvalidItem = false;
+    let tooManyItems = false;
+
+    for (const entry of rawItems) {
+        if (!entry || typeof entry !== 'object') {
+            if (strictQty) hasInvalidItem = true;
+            continue;
+        }
+
+        const rawId = entry.id;
+        const id = (typeof rawId === 'number' || (typeof rawId === 'string' && rawId.trim() !== ''))
+            ? Number(rawId)
+            : NaN;
+
+        if (!Number.isInteger(id) || id <= 0) {
+            if (strictQty) hasInvalidItem = true;
+            continue;
+        }
+
+        const rawQty = entry.qty;
+        const qtyNum = (typeof rawQty === 'number' || (typeof rawQty === 'string' && rawQty.trim() !== ''))
+            ? Number(rawQty)
+            : NaN;
+
+        let qty;
+        if (strictQty) {
+            if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > MAX_ITEM_QTY) {
+                hasInvalidItem = true;
+                continue;
+            }
+            qty = qtyNum;
+        } else {
+            if (!Number.isFinite(qtyNum)) {
+                continue;
+            }
+            qty = Math.min(MAX_ITEM_QTY, Math.max(1, Math.trunc(qtyNum)));
+        }
+
+        if (!qtyById.has(id) && qtyById.size >= MAX_CART_ITEMS) {
+            tooManyItems = true;
+            if (strictQty) break;
+            continue;
+        }
+
+        const prevQty = qtyById.get(id) || 0;
+        const mergedQty = prevQty + qty;
+
+        if (strictQty && mergedQty > MAX_ITEM_QTY) {
+            hasInvalidItem = true;
+            continue;
+        }
+
+        qtyById.set(id, Math.min(MAX_ITEM_QTY, mergedQty));
+    }
+
+    const items = [];
+    const removedIds = [];
+    let total = 0;
+
+    for (const [id, qty] of qtyById) {
+        const prod = prodById.get(id);
+        const price = Number(prod?.price);
+        const isValidProd = Boolean(
+            prod &&
+            prod.active === true &&
+            Number.isFinite(price) &&
+            price > 0 &&
+            activeCatIds.has(Number(prod.categorie))
+        );
+
+        if (!isValidProd) {
+            removedIds.push(id);
+            continue;
+        }
+
+        const sum = Math.round(price * qty * 100) / 100;
+        total = Math.round((total + sum) * 100) / 100;
+
+        items.push({
+            id: Number(prod.id),
+            title: String(prod.title || ''),
+            img: String(prod.img || ''),
+            price,
+            qty,
+            sum
+        });
+    }
+
+    return { items, total, removedIds, hasInvalidItem, tooManyItems };
+}
+
+function previewCart(req, res) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const { items, total, removedIds } = buildValidatedCart(body.items, { strictQty: false });
+    return res.json({ items, total, removedIds });
+}
+
+const orderAttempts = new Map();
+const MAX_ORDER_ATTEMPTS = 5;
+const ORDER_WINDOW_MS = 15 * 60 * 1000;
+
+async function createOrder(req, res, next) {
+    try {
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+
+        if (body.website !== undefined && body.website !== null && String(body.website).trim() !== '') {
+            return res.status(400).json({ error: 'Некорректный запрос' });
+        }
+
+        const ip = req.ip || req.socket.remoteAddress || 'unknown';
+        const now = Date.now();
+
+        if (orderAttempts.size > 500) {
+            for (const [key, val] of orderAttempts) {
+                if (now > val.resetAt) orderAttempts.delete(key);
+            }
+        }
+
+        let attemptRecord = orderAttempts.get(ip);
+        if (attemptRecord && now > attemptRecord.resetAt) {
+            orderAttempts.delete(ip);
+            attemptRecord = null;
+        }
+
+        if (attemptRecord && attemptRecord.count >= MAX_ORDER_ATTEMPTS) {
+            const waitMin = Math.max(1, Math.ceil((attemptRecord.resetAt - now) / 60000));
+            return res.status(429).json({
+                error: `Слишком много заказов с вашего адреса. Попробуйте через ${waitMin} мин. или позвоните нам.`
+            });
+        }
+
+        if (body.consent !== true) {
+            return res.status(400).json({ error: 'Необходимо согласие на обработку персональных данных' });
+        }
+
+        const name = typeof body.name === 'string' ? body.name.trim() : '';
+        if (name.length < 2 || name.length > 80) {
+            return res.status(400).json({ error: 'Укажите имя (от 2 до 80 символов)' });
+        }
+
+        const phone = normalizePhone(body.phone);
+        if (!phone) {
+            return res.status(400).json({ error: 'Укажите корректный номер телефона (от 10 до 15 цифр)' });
+        }
+
+        const deliveryType = body.deliveryType;
+        if (deliveryType !== 'delivery' && deliveryType !== 'pickup') {
+            return res.status(400).json({ error: 'Выберите способ получения: доставка или самовывоз' });
+        }
+
+        let address = '';
+        if (deliveryType === 'delivery') {
+            address = typeof body.address === 'string' ? body.address.trim() : '';
+            if (address.length < 5 || address.length > 250) {
+                return res.status(400).json({ error: 'Укажите адрес доставки (от 5 до 250 символов)' });
+            }
+        }
+
+        let comment = '';
+        if (body.comment !== undefined && body.comment !== null) {
+            if (typeof body.comment !== 'string') {
+                return res.status(400).json({ error: 'Некорректный комментарий к заказу' });
+            }
+            comment = body.comment.trim();
+            if (comment.length > 300) {
+                return res.status(400).json({ error: 'Комментарий не должен превышать 300 символов' });
+            }
+        }
+
+        const cart = buildValidatedCart(body.items, { strictQty: true });
+
+        if (cart.tooManyItems) {
+            return res.status(400).json({ error: `Слишком много позиций в заказе (максимум ${MAX_CART_ITEMS})` });
+        }
+
+        if (cart.hasInvalidItem) {
+            return res.status(400).json({ error: 'Некорректный состав корзины: количество каждого товара должно быть целым числом от 1 до 99' });
+        }
+
+        if (cart.items.length === 0) {
+            return res.status(400).json({ error: 'Корзина пуста или выбранные товары сейчас недоступны' });
+        }
+
+        if (cart.removedIds.length > 0) {
+            return res.status(409).json({
+                error: 'Часть товаров в корзине стала недоступна. Проверьте состав заказа.',
+                removedIds: cart.removedIds
+            });
+        }
+
+        const nowIso = new Date().toISOString();
+        const nextOrderId = getNextOrderId(ordersStore);
+
+        const newOrder = {
+            id: nextOrderId,
+            createdAt: nowIso,
+            status: 'new',
+            customer: {
+                name,
+                phone
+            },
+            delivery: {
+                type: deliveryType,
+                address,
+                comment
+            },
+            items: cart.items.map(({ id, title, price, qty, sum }) => ({
+                id,
+                title,
+                price,
+                qty,
+                sum
+            })),
+            total: cart.total,
+            consent: {
+                accepted: true,
+                at: nowIso,
+                ip
+            },
+            notify: {
+                telegram: 'skipped',
+                email: 'skipped'
+            }
+        };
+
+        const nextStore = {
+            lastId: nextOrderId,
+            items: [...ordersStore.items, newOrder]
+        };
+        rotateOrders(nextStore);
+
+        saveJsonAtomic(ordersPath, nextStore);
+        ordersStore.lastId = nextStore.lastId;
+        ordersStore.items = nextStore.items;
+
+        if (!attemptRecord) {
+            orderAttempts.set(ip, { count: 1, resetAt: now + ORDER_WINDOW_MS });
+        } else {
+            attemptRecord.count += 1;
+        }
+
+        const notifyResult = await sendOrderNotifications(newOrder);
+        newOrder.notify = {
+            telegram: notifyResult?.telegram || 'failed',
+            email: notifyResult?.email || 'failed'
+        };
+
+        try {
+            saveJsonAtomic(ordersPath, ordersStore);
+        } catch (err) {
+            console.error('[orders] Не удалось обновить статусы уведомлений в db/orders.json:', err);
+        }
+
+        return res.status(201).json({
+            ok: true,
+            orderId: newOrder.id,
+            total: newOrder.total
+        });
+    } catch (err) {
+        return next(err);
     }
 }
 
