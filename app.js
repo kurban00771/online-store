@@ -230,6 +230,7 @@ app.get('/admin/settings', adminSet);
 app.get('/admin/products', adminProd);
 app.get('/admin/categories', adminCat);
 
+app.get('/cart', cartPage);
 app.get('/category', category);
 app.get('/contact', contact);
 app.get('/about', about);
@@ -543,15 +544,15 @@ async function createOrder(req, res, next) {
             return res.status(400).json({ error: 'Некорректный состав корзины: количество каждого товара должно быть целым числом от 1 до 99' });
         }
 
-        if (cart.items.length === 0) {
-            return res.status(400).json({ error: 'Корзина пуста или выбранные товары сейчас недоступны' });
-        }
-
         if (cart.removedIds.length > 0) {
             return res.status(409).json({
                 error: 'Часть товаров в корзине стала недоступна. Проверьте состав заказа.',
                 removedIds: cart.removedIds
             });
+        }
+
+        if (cart.items.length === 0) {
+            return res.status(400).json({ error: 'Корзина пуста или выбранные товары сейчас недоступны' });
         }
 
         const nowIso = new Date().toISOString();
@@ -1276,6 +1277,15 @@ function contact(req, res) {
         prodData,
         pageTitle: 'Контакты — Столовая № 1',
         pageStyles: ['header.css', 'footer.css', 'contact.css']
+    });
+}
+
+function cartPage(req, res) {
+    res.render('cart.hbs', {
+        aboutData,
+        catData,
+        pageTitle: 'Корзина — Столовая № 1',
+        pageStyles: ['header.css', 'footer.css', 'cart.css']
     });
 }
 

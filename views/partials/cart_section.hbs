@@ -1,0 +1,207 @@
+<section class="cart" id="cart-page">
+    <div class="container">
+        <div class="cart__head">
+            <h1 class="cart__title">Корзина</h1>
+        </div>
+
+        {{!-- 1. Состояние загрузки --}}
+        <div class="cart__state" id="cart-loading" aria-live="polite">
+            <div class="cart__spinner" aria-hidden="true"></div>
+            <p class="cart__state-text">Проверяем состав корзины и актуальные цены…</p>
+        </div>
+
+        {{!-- Ошибка загрузки корзины --}}
+        <div class="cart__state" id="cart-load-error" hidden>
+            <h2 class="cart__state-title">Не удалось загрузить корзину</h2>
+            <p class="cart__state-text">Проверьте подключение к интернету и попробуйте обновить данные.</p>
+            <button type="button" class="cart__action-btn" id="cart-retry-btn">Повторить</button>
+        </div>
+
+        {{!-- 2. Пустая корзина --}}
+        <div class="cart__state" id="cart-empty" hidden>
+            <h2 class="cart__state-title">Корзина пуста</h2>
+            <p class="cart__state-text" id="cart-empty-text">Добавьте понравившиеся позиции из меню, чтобы оформить заказ.</p>
+            <a href="/" class="cart__action-btn">Перейти в меню</a>
+        </div>
+
+        {{!-- 3. Основной вид: товары + форма --}}
+        <div class="cart__layout" id="cart-content" hidden>
+            <div class="cart__main">
+                <div class="cart__notice" id="cart-notice" role="status" hidden>
+                    <p class="cart__notice-text" id="cart-notice-text"></p>
+                    <button type="button" class="cart__notice-close" id="cart-notice-close" aria-label="Скрыть уведомление">&times;</button>
+                </div>
+
+                <div class="cart__panel">
+                    <div class="cart__panel-head">
+                        <h2 class="cart__panel-title">Ваш заказ</h2>
+                        <button type="button" class="cart__clear-btn" id="cart-clear-btn">Очистить корзину</button>
+                    </div>
+
+                    <div class="cart__list" id="cart-items"></div>
+
+                    <div class="cart__summary">
+                        <div class="cart__summary-row">
+                            <span class="cart__summary-count" id="cart-summary-count">0 упаковок</span>
+                            <p class="cart__summary-total">
+                                Итого: <span id="cart-summary-total">0&nbsp;₽</span>
+                            </p>
+                        </div>
+                        <p class="cart__summary-note" id="cart-summary-delivery-note">
+                            Стоимость доставки уточнит оператор при подтверждении заказа
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart__sidebar">
+                <form class="cart-form" id="order-form" novalidate>
+                    <h2 class="cart-form__title">Оформление заказа</h2>
+
+                    <input
+                        type="text"
+                        name="website"
+                        id="order-website"
+                        class="cart-form__hp"
+                        tabindex="-1"
+                        autocomplete="off"
+                        aria-hidden="true"
+                    >
+
+                    <div class="cart-form__field">
+                        <label for="order-name" class="cart-form__label">Ваше имя</label>
+                        <input
+                            type="text"
+                            id="order-name"
+                            name="name"
+                            class="cart-form__input"
+                            placeholder="Как к вам обращаться"
+                            required
+                            maxlength="80"
+                            autocomplete="name"
+                        >
+                    </div>
+
+                    <div class="cart-form__field">
+                        <label for="order-phone" class="cart-form__label">Телефон</label>
+                        <input
+                            type="tel"
+                            id="order-phone"
+                            name="phone"
+                            class="cart-form__input"
+                            placeholder="+7 (999) 000-00-00"
+                            required
+                            maxlength="25"
+                            autocomplete="tel"
+                        >
+                    </div>
+
+                    <fieldset class="cart-form__fieldset">
+                        <legend class="cart-form__label">Способ получения</legend>
+                        <div class="cart-form__segment">
+                            <label class="cart-form__segment-item">
+                                <input
+                                    type="radio"
+                                    name="deliveryType"
+                                    value="delivery"
+                                    class="cart-form__segment-input"
+                                    checked
+                                >
+                                <span class="cart-form__segment-label">Доставка</span>
+                            </label>
+                            <label class="cart-form__segment-item">
+                                <input
+                                    type="radio"
+                                    name="deliveryType"
+                                    value="pickup"
+                                    class="cart-form__segment-input"
+                                >
+                                <span class="cart-form__segment-label">Самовывоз</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="cart-form__field" id="order-address-block">
+                        <label for="order-address" class="cart-form__label">Адрес доставки</label>
+                        <input
+                            type="text"
+                            id="order-address"
+                            name="address"
+                            class="cart-form__input"
+                            placeholder="Улица, дом, подъезд, квартира"
+                            maxlength="250"
+                            autocomplete="street-address"
+                            required
+                        >
+                        <p class="cart-form__hint">Стоимость доставки уточнит оператор при подтверждении заказа</p>
+                    </div>
+
+                    <div class="cart-form__pickup" id="order-pickup-block" hidden>
+                        <span class="cart-form__pickup-label">Адрес самовывоза</span>
+                        <p class="cart-form__pickup-address">
+                            Дербент{{#if aboutData.address1}}, {{aboutData.address1}}{{/if}}
+                        </p>
+                        {{#if aboutData.address2}}
+                        <p class="cart-form__pickup-address">{{aboutData.address2}}</p>
+                        {{/if}}
+                        {{#if aboutData.workTime}}
+                        <p class="cart-form__pickup-time">Режим работы: {{aboutData.workTime}}</p>
+                        {{/if}}
+                    </div>
+
+                    <div class="cart-form__field">
+                        <label for="order-comment" class="cart-form__label">Комментарий к заказу (необязательно)</label>
+                        <textarea
+                            id="order-comment"
+                            name="comment"
+                            class="cart-form__textarea"
+                            rows="3"
+                            maxlength="300"
+                            placeholder="Этаж, домофон, пожелания по времени"
+                        ></textarea>
+                    </div>
+
+                    <div class="cart-form__warning">
+                        После оформления мы перезвоним для подтверждения заказа. Без подтверждения по телефону заказ не отправляется.
+                    </div>
+
+                    <label class="cart-form__consent" for="order-consent">
+                        <input
+                            type="checkbox"
+                            id="order-consent"
+                            name="consent"
+                            class="cart-form__consent-input"
+                        >
+                        <span class="cart-form__consent-text">
+                            Я даю согласие на обработку моих персональных данных для оформления и доставки заказа в соответствии с
+                            <a href="/privacy" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a>
+                        </span>
+                    </label>
+
+                    <div class="cart-form__error" id="order-error" role="alert" hidden></div>
+
+                    <button type="submit" id="order-submit" class="cart-form__submit" disabled>
+                        Оформить заказ
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {{!-- 4. Экран успеха --}}
+        <div class="cart__state cart__state--success" id="cart-success" hidden>
+            <div class="cart__success-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h2 class="cart__state-title">Заказ №<span id="cart-success-id"></span> принят</h2>
+            <p class="cart__state-text">
+                Мы скоро перезвоним вам для подтверждения заказа и уточнения деталей. Без подтверждения по телефону заказ не отправляется.
+            </p>
+            <p class="cart__success-total">
+                Сумма заказа: <strong id="cart-success-total"></strong>
+            </p>
+            <a href="/" class="cart__action-btn">Вернуться в меню</a>
+        </div>
+    </div>
+</section>

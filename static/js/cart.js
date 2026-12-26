@@ -207,7 +207,7 @@
     }
 
     function renderPill(items, totalCount) {
-        const pill = document.getElementById('cart-pill');
+        const pill = document.querySelector('#cart-pill');
         if (!pill) return;
 
         if (totalCount <= 0) {
@@ -393,7 +393,7 @@
         const initialItems = readItems();
         renderAll(initialItems);
 
-        if (initialItems.length > 0) {
+        if (initialItems.length > 0 && !document.querySelector('#cart-page')) {
             syncPrices();
         }
     }

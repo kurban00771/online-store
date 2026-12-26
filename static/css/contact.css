@@ -314,7 +314,7 @@
     background: var(--site-surface);
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius-pill);
-    box-shadow: 0 4px 14px rgb(35 31 29 / 0.14);
+    box-shadow: 0 4px 14px #231f1d24;
     font-size: 13px;
     font-weight: 700;
     line-height: 1.2;
@@ -327,7 +327,7 @@
     width: 32px;
     height: 40px;
     color: var(--site-accent);
-    filter: drop-shadow(0 4px 8px rgb(35 31 29 / 0.24));
+    filter: drop-shadow(0 4px 8px #231f1d3d);
 }
 
 .contact__map-badge {
@@ -340,7 +340,7 @@
     background: var(--site-surface);
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius-pill);
-    box-shadow: 0 4px 14px rgb(35 31 29 / 0.12);
+    box-shadow: 0 4px 14px #231f1d1f;
     font-size: 14px;
     font-weight: 600;
     line-height: 1.2;

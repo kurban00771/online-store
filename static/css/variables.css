@@ -91,6 +91,17 @@
     --site-accent-hover: #ad4824;
     --site-accent-soft: #f9ebe5;
 
+    --site-danger: #c0392b;
+    --site-danger-bg: #fdf2f0;
+    --site-danger-border: #efc7c2;
+
+    --site-warning-bg: #fbf4e6;
+    --site-warning-border: #e7d2a8;
+    --site-warning-text: #5d4418;
+
+    --site-success: #2c7a4b;
+    --site-success-bg: #edf7f1;
+
     /* Геометрия и переходы витрины */
     --site-radius-xs: 6px;
     --site-radius-sm: 10px;
@@ -132,7 +143,7 @@
     --admin-shadow-sm: 0 1px 3px #0000000d;
     --admin-shadow-md: 0 12px 32px #00000029;
 
-    --admin-sidebar-hover: rgb(17 17 17 / 0.06);
+    --admin-sidebar-hover: #1111110f;
     --admin-transition: 0.2s ease;
 
     /* Ширина */
