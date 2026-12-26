@@ -70,6 +70,14 @@
                     {{#if this.price}}
                     <div class="catalog__bottom">
                         <p class="catalog__price">{{this.price}}&nbsp;₽</p>
+                        <div class="catalog__cart-controls" data-product-id="{{this.id}}" data-product-price="{{this.price}}">
+                            <button type="button" class="catalog__add-btn">В корзину</button>
+                            <div class="catalog__stepper" hidden>
+                                <button type="button" class="catalog__stepper-btn" data-action="dec" aria-label="Уменьшить количество">&minus;</button>
+                                <span class="catalog__qty" aria-live="polite">1</span>
+                                <button type="button" class="catalog__stepper-btn" data-action="inc" aria-label="Увеличить количество">+</button>
+                            </div>
+                        </div>
                     </div>
                     {{/if}}
                 </div>
