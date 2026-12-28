@@ -219,6 +219,9 @@ app.post('/edit_set', requireApiAuth, editSet);
 app.get('/get_set', requireApiAuth, getSet);
 app.get('/get_prod', requireApiAuth, getProd);
 app.get('/get_cat', requireApiAuth, getCat);
+app.get('/get_orders', requireApiAuth, getOrders);
+app.post('/edit_order_status', requireApiAuth, editOrderStatus);
+app.post('/delete_order', requireApiAuth, deleteOrder);
 app.post('/check_auth', checkAuth);
 
 app.get('/admin/auth', auth);
@@ -229,6 +232,7 @@ app.get('/admin/settings', adminSet);
 
 app.get('/admin/products', adminProd);
 app.get('/admin/categories', adminCat);
+app.get('/admin/orders', adminOrders);
 
 app.get('/privacy', privacyPage);
 app.get('/cart', cartPage);
@@ -627,6 +631,101 @@ async function createOrder(req, res, next) {
     } catch (err) {
         return next(err);
     }
+}
+
+const ALLOWED_ORDER_STATUSES = new Set(['new', 'confirmed', 'done', 'cancelled']);
+
+function parseOrderId(raw) {
+    if (typeof raw !== 'number' && (typeof raw !== 'string' || raw.trim() === '')) {
+        return null;
+    }
+    const id = Number(raw);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function getOrders(req, res, next) {
+    const nextStore = {
+        lastId: ordersStore.lastId,
+        items: [...ordersStore.items]
+    };
+
+    if (rotateOrders(nextStore)) {
+        try {
+            saveJsonAtomic(ordersPath, nextStore);
+            ordersStore.items = nextStore.items;
+        } catch (err) {
+            return next(err);
+        }
+    }
+
+    const sorted = [...ordersStore.items].sort((a, b) => {
+        const diff = (Date.parse(b?.createdAt) || 0) - (Date.parse(a?.createdAt) || 0);
+        if (diff !== 0) return diff;
+        return (Number(b?.id) || 0) - (Number(a?.id) || 0);
+    });
+
+    return res.json(sorted);
+}
+
+function editOrderStatus(req, res, next) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const id = parseOrderId(body.id);
+
+    if (!id) {
+        return res.status(400).json({ error: 'Некорректный ID заказа' });
+    }
+
+    const status = typeof body.status === 'string' ? body.status : '';
+    if (!ALLOWED_ORDER_STATUSES.has(status)) {
+        return res.status(400).json({ error: 'Некорректный статус заказа' });
+    }
+
+    const order = ordersStore.items.find(el => Number(el.id) === id);
+    if (!order) {
+        return res.status(404).json({ error: 'Заказ не найден' });
+    }
+
+    const nextStore = {
+        lastId: ordersStore.lastId,
+        items: ordersStore.items.map(el => (el === order ? { ...el, status } : el))
+    };
+
+    try {
+        saveJsonAtomic(ordersPath, nextStore);
+    } catch (err) {
+        return next(err);
+    }
+
+    ordersStore.items = nextStore.items;
+    return res.json({ message: 'Статус заказа обновлён' });
+}
+
+function deleteOrder(req, res, next) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const id = parseOrderId(body.id);
+
+    if (!id) {
+        return res.status(400).json({ error: 'Некорректный ID заказа' });
+    }
+
+    const idx = ordersStore.items.findIndex(el => Number(el.id) === id);
+    if (idx === -1) {
+        return res.status(404).json({ error: 'Заказ не найден' });
+    }
+
+    const nextStore = {
+        lastId: ordersStore.lastId,
+        items: ordersStore.items.filter((_, i) => i !== idx)
+    };
+
+    try {
+        saveJsonAtomic(ordersPath, nextStore);
+    } catch (err) {
+        return next(err);
+    }
+
+    ordersStore.items = nextStore.items;
+    return res.json({ message: 'Заказ удалён' });
 }
 
 function catchError(err, req, res, next) {
@@ -1225,6 +1324,13 @@ function adminProd(req, res) {
 function adminCat(req, res) {
     res.render('admin_cat.hbs', {
         pageTitle: 'Админка — Категории',
+        pageStyles: ['admin.css']
+    });
+}
+
+function adminOrders(req, res) {
+    res.render('admin_orders.hbs', {
+        pageTitle: 'Админка — Заказы',
         pageStyles: ['admin.css']
     });
 }

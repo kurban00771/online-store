@@ -137,6 +137,19 @@
     --admin-danger-active: #962519;
     --admin-danger-bg: #fdf2f0;
     --admin-danger-border: #efc7c2;
+    --admin-warning: #b45309;
+    --admin-warning-bg: #fef3c7;
+    --admin-warning-border: #f5d08a;
+    --admin-warning-row: #fffbeb;
+    --admin-info: #1d4ed8;
+    --admin-info-bg: #eff6ff;
+    --admin-info-border: #bfdbfe;
+    --admin-success: #0c8a55;
+    --admin-success-bg: #ecfdf5;
+    --admin-success-border: #a7f3d0;
+    --admin-neutral: #5f5d59;
+    --admin-neutral-bg: #f1f0ec;
+    --admin-neutral-border: #d5d1c8;
 
     --admin-control-h: 42px;
     --admin-radius-sm: 6px;

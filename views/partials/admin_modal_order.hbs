@@ -1,0 +1,56 @@
+<div id="modal-overlay" class="overlay">
+    <div id="order_modal" class="modal modal--order" role="dialog" aria-modal="true" aria-labelledby="order_modal_title">
+        <button type="button" id="close-btn" class="close" aria-label="Закрыть">&times;</button>
+
+        <h2 class="order-modal__title" id="order_modal_title"></h2>
+
+        <div class="order-modal__section">
+            <h3 class="order-modal__heading">Клиент и получение</h3>
+            <dl class="order-modal__details">
+                <div class="order-modal__row">
+                    <dt class="order-modal__term">Имя</dt>
+                    <dd class="order-modal__val" id="order_customer_name"></dd>
+                </div>
+                <div class="order-modal__row">
+                    <dt class="order-modal__term">Телефон</dt>
+                    <dd class="order-modal__val" id="order_customer_phone"></dd>
+                </div>
+                <div class="order-modal__row">
+                    <dt class="order-modal__term">Получение</dt>
+                    <dd class="order-modal__val" id="order_delivery_info"></dd>
+                </div>
+                <div class="order-modal__row" id="order_comment_row" hidden>
+                    <dt class="order-modal__term">Комментарий</dt>
+                    <dd class="order-modal__val" id="order_delivery_comment"></dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="order-modal__section">
+            <h3 class="order-modal__heading">Состав заказа</h3>
+            <ul class="order-modal__items" id="order_items_list"></ul>
+            <p class="order-modal__total">
+                Итого: <strong id="order_total"></strong>
+            </p>
+        </div>
+
+        <p class="order-modal__tech" id="order_tech_info"></p>
+
+        <div class="modal__footer order-modal__footer">
+            <label class="order-modal__status-field" for="order_status">
+                <span class="order-modal__status-label">Статус</span>
+                <select id="order_status" class="order-modal__select">
+                    <option value="new">Новый</option>
+                    <option value="confirmed">Подтверждён</option>
+                    <option value="done">Выполнен</option>
+                    <option value="cancelled">Отменён</option>
+                </select>
+            </label>
+
+            <div class="modal__actions">
+                <button type="button" id="order_delete" class="modal__btn modal__btn--danger">Удалить</button>
+                <button type="button" id="order_save" class="modal__btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>

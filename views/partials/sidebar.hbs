@@ -1,4 +1,8 @@
 <aside class="sidebar">
+    <a href="/admin/orders" class="sidebar__link {{#if activeNav.orders}}is-active{{/if}}" {{#if
+        activeNav.orders}}aria-current="page" {{/if}}>
+        Заказы
+    </a>
     <a href="/admin/categories" class="sidebar__link {{#if activeNav.cat}}is-active{{/if}}" {{#if
         activeNav.cat}}aria-current="page" {{/if}}>
         Категории

@@ -1,0 +1,40 @@
+<section class="main__section">
+    {{>admin_topbar}}
+    <h1 class="main__h1">Заказы</h1>
+
+    <div class="main__set-block orders-toolbar">
+        <div class="orders-filter" role="group" aria-label="Фильтр по статусу заказа">
+            <button type="button" class="orders-filter__btn is-active" data-status="all" aria-pressed="true">
+                Все <span class="orders-filter__count" data-count="all">0</span>
+            </button>
+            <button type="button" class="orders-filter__btn" data-status="new" aria-pressed="false">
+                Новые <span class="orders-filter__count orders-filter__count--new" data-count="new">0</span>
+            </button>
+            <button type="button" class="orders-filter__btn" data-status="confirmed" aria-pressed="false">
+                Подтверждённые <span class="orders-filter__count" data-count="confirmed">0</span>
+            </button>
+            <button type="button" class="orders-filter__btn" data-status="done" aria-pressed="false">
+                Выполненные <span class="orders-filter__count" data-count="done">0</span>
+            </button>
+            <button type="button" class="orders-filter__btn" data-status="cancelled" aria-pressed="false">
+                Отменённые <span class="orders-filter__count" data-count="cancelled">0</span>
+            </button>
+        </div>
+
+        <div class="orders-toolbar__meta">
+            <span class="orders-toolbar__updated" id="orders_updated">Загрузка…</span>
+            <button type="button" class="orders-toolbar__refresh" id="orders_refresh">Обновить</button>
+        </div>
+    </div>
+
+    <div class="main__list-top orders__list-top">
+        <div class="orders__head-cell">№</div>
+        <div class="orders__head-cell">Дата / время</div>
+        <div class="orders__head-cell">Клиент</div>
+        <div class="orders__head-cell">Получение</div>
+        <div class="orders__head-cell orders__head-cell--right">Сумма</div>
+        <div class="orders__head-cell">Статус</div>
+        <div class="orders__head-cell">Уведомления</div>
+    </div>
+    <div class="main__list" id="orders_list"></div>
+</section>
