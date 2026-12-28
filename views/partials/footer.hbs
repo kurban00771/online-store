@@ -16,17 +16,20 @@
 
                     <div class="footer__social-row">
                         {{#if siteSocials.telegram}}
-                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.telegram}}" aria-label="Telegram">
+                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.telegram}}"
+                            aria-label="Telegram">
                             <img src="/img/telegram.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
                         {{#if siteSocials.wts}}
-                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.wts}}" aria-label="WhatsApp">
+                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.wts}}"
+                            aria-label="WhatsApp">
                             <img src="/img/wts.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
                         {{#if siteSocials.max}}
-                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.max}}" aria-label="Max">
+                        <a href="/contact" class="footer__social-btn js-social" data-u="{{siteSocials.max}}"
+                            aria-label="Max">
                             <img src="/img/max.svg" alt="" class="footer__social-icon">
                         </a>
                         {{/if}}
@@ -79,6 +82,9 @@
                     &copy; 2025–{{currentYear}}. Все права защищены.
                 </p>
                 <p class="footer__copy-text">
+                    <a href="/privacy" class="footer__copy-link">Политика конфиденциальности</a>
+                </p>
+                <p class="footer__copy-text">
                     Сайт создан на
                     <a href="https://labloop.ru" class="footer__copy-link" target="_blank"
                         rel="noopener noreferrer">LabLoop.ru</a>
@@ -88,3 +94,10 @@
     </div>
 </footer>
 {{>cart_pill}}
+{{>cookie_banner}}
+{{#if yandexMetrikaId}}
+<noscript>
+    <div><img src="https://mc.yandex.ru/watch/{{yandexMetrikaId}}" style="position:absolute; left:-9999px;" alt="">
+    </div>
+</noscript>
+{{/if}}

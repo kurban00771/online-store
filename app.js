@@ -114,7 +114,7 @@ hbs.registerPartials(path.join(__dirname, 'views', 'partials'));
 
 // 7. MIDDLEWARE И ПРОВЕРКА АВТОРИЗАЦИИ
 app.use((req, res, next) => {
-    const isAdminRoute = req.path.startsWith('/admin');
+    const isAdminRoute = req.path.toLowerCase().startsWith('/admin');
 
     res.locals.req = req;
     res.locals.currentYear = new Date().getFullYear();
@@ -230,6 +230,7 @@ app.get('/admin/settings', adminSet);
 app.get('/admin/products', adminProd);
 app.get('/admin/categories', adminCat);
 
+app.get('/privacy', privacyPage);
 app.get('/cart', cartPage);
 app.get('/category', category);
 app.get('/contact', contact);
@@ -1277,6 +1278,15 @@ function contact(req, res) {
         prodData,
         pageTitle: 'Контакты — Столовая № 1',
         pageStyles: ['header.css', 'footer.css', 'contact.css']
+    });
+}
+
+function privacyPage(req, res) {
+    res.render('privacy.hbs', {
+        aboutData,
+        catData,
+        pageTitle: 'Политика конфиденциальности — Столовая № 1',
+        pageStyles: ['header.css', 'footer.css', 'privacy.css']
     });
 }
 

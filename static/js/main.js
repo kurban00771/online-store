@@ -1,5 +1,9 @@
 const menuBtn = document.querySelector('.menu__btn');
 const menuList = document.querySelector('.menu__list');
+const phoneLinks = document.querySelectorAll('.js-phone[data-c]');
+const socialLinks = document.querySelectorAll('.js-social[data-u]');
+const cookieBanner = document.querySelector('#cookie-banner');
+const cookieAcceptBtn = cookieBanner ? cookieBanner.querySelector('#cookie-accept-btn') : null;
 
 if (menuBtn && menuList) {
     menuBtn.addEventListener('click', () => {
@@ -74,8 +78,7 @@ function revealSocial(link) {
     }
 }
 
-const phoneLinks = document.querySelectorAll('.js-phone[data-c]');
-const socialLinks = document.querySelectorAll('.js-social[data-u]');
+
 
 if (phoneLinks.length || socialLinks.length) {
     let revealed = false;
@@ -107,4 +110,55 @@ if (phoneLinks.length || socialLinks.length) {
         link.addEventListener('click', open, { once: true });
         link.addEventListener('focus', open, { once: true });
     });
+}
+
+if (cookieBanner && cookieAcceptBtn) {
+    const COOKIE_CONSENT_KEY = 'cookie_consent_ok';
+    let isAccepted = false;
+
+    try {
+        isAccepted = localStorage.getItem(COOKIE_CONSENT_KEY) === '1';
+    } catch {
+        isAccepted = false;
+    }
+
+    if (!isAccepted) {
+        let resizeRafId = 0;
+
+        const updateCookieOffset = () => {
+            const offset = cookieBanner.offsetHeight + 12;
+            document.documentElement.style.setProperty('--cookie-offset', `${offset}px`);
+        };
+
+        const handleCookieResize = () => {
+            if (resizeRafId) return;
+            resizeRafId = window.requestAnimationFrame(() => {
+                resizeRafId = 0;
+                if (!cookieBanner.hidden) {
+                    updateCookieOffset();
+                }
+            });
+        };
+
+        cookieBanner.hidden = false;
+        updateCookieOffset();
+        window.addEventListener('resize', handleCookieResize, { passive: true });
+
+        cookieAcceptBtn.addEventListener('click', () => {
+            try {
+                localStorage.setItem(COOKIE_CONSENT_KEY, '1');
+            } catch {
+                // Игнорируем ошибку, если localStorage недоступен в браузере
+            }
+
+            cookieBanner.hidden = true;
+            document.documentElement.style.setProperty('--cookie-offset', '0px');
+            window.removeEventListener('resize', handleCookieResize);
+
+            if (resizeRafId) {
+                window.cancelAnimationFrame(resizeRafId);
+                resizeRafId = 0;
+            }
+        });
+    }
 }

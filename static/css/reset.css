@@ -52,6 +52,15 @@ select {
     color: inherit;
 }
 
+button {
+    background: none;
+    border: none;
+
+    &:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 .container {
     width: 100%;
     max-width: var(--site-container-w);
